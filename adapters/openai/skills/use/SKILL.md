@@ -3,7 +3,7 @@ name: use
 description: Fetch a Skill Store skill by its ref and apply it to the user's current task. Use after a search, when the user picks a skill or asks you to choose one and use it.
 ---
 
-Apply one ss33 Skill Store skill to the user's current task, using this plugin's `ss33` server.
+Apply one ss33 Skill Store skill to the user's current task, using this plugin's `ss33-skill-store` server.
 
 1. Fetch the skill with `get_skill` and its `ref` (from `search_skills`). Only fetch a skill you are going to use.
    - If it comes back unavailable, tell the user, pass on the author's link if one is given, and stop. Don't recreate the skill yourself.

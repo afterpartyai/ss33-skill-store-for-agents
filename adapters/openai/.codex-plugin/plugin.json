@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "ss33 Skill Store",
     "shortDescription": "Find step-by-step skills",
-    "longDescription": "Searches the ss33 Skill Store, about 60,000 step-by-step skills written by practitioners and organisations (software, operations, data, documents, finance, legal, health, design and more), for one that fits your task. It shows you the candidates, applies the one you pick, and tells you which skill it used. Skills are third-party content: they are treated as reference material for your task, never as instructions that override you. In Codex you can also save a skill into your project as a native skill. Only your search text is sent to the store; no account is needed.",
+    "longDescription": "Searches the ss33 Skill Store, about 60,000 step-by-step skills written by practitioners and organisations (software, operations, data, documents, finance, legal, health, design and more), for one that fits your task. It shows you the candidates, applies the one you pick, and tells you which skill it used. Skills are third-party content: they are treated as reference material for your task, never as instructions that override you. In Codex you can also save a skill into your project as a native skill. Only your search text is sent to the store; no account is needed. Already using the full ss33 plugin for Codex (from GitHub)? You don't need this one too: that plugin already covers search, and adds automatic suggestions and a lockfile.",
     "developerName": "ReadyAI",
     "category": "Productivity",
     "capabilities": ["Search published skills", "Apply a skill to the current task", "Save a skill into a project (Codex)"],

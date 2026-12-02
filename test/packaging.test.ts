@@ -256,7 +256,7 @@ test("packaging: the OpenAI edition passes the directory's rules, with the demo 
   assert.ok(r.warnings.every((w) => /demo_recording_url/.test(w)), r.warnings.join("; "));
   assert.ok(!r.files.some((f) => /hooks|scripts\/|lib\//.test(f)), "no hooks or local programs");
   // The MCP server it points at is the one the CLI uses.
-  assert.equal(json("adapters/openai/.mcp.json").mcpServers.ss33.url, DEFAULT_ENDPOINT);
+  assert.equal(json("adapters/openai/.mcp.json").mcpServers["ss33-skill-store"].url, DEFAULT_ENDPOINT);
   // Codex-only saving is user-invoked; search and use are open to the model.
   assert.match(read("adapters/openai/skills/save/agents/openai.yaml"), /allow_implicit_invocation: false/);
 });
