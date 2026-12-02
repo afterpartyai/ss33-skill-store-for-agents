@@ -50,7 +50,7 @@ test("packaging: one version everywhere", () => {
   assert.equal(json("adapters/copilot/plugin.json").version, VERSION);
   assert.equal(json("adapters/dsh/package.json").version, VERSION);
   // The OpenAI directory edition has its own version line, continuing the live directory entry (1.0.0 at launch).
-  assert.match(json("adapters/openai/.codex-plugin/plugin.json").version, /^[1-9]\d*\.\d+\.\d+$/);
+  assert.match(json("adapters/openai/plugin.json").version, /^[1-9]\d*\.\d+\.\d+$/);
 });
 
 test("packaging: the DSH plugin is a bundle package whose skills use DSH's conventions", () => {
@@ -257,7 +257,7 @@ test("packaging: the OpenAI edition passes the directory's rules, with the demo 
   assert.ok(r.warnings.every((w) => /demo_recording_url/.test(w)), r.warnings.join("; "));
   assert.ok(!r.files.some((f) => /hooks|scripts\/|lib\//.test(f)), "no hooks or local programs");
   // The directory entry uses the store's ChatGPT/Codex endpoint (its own wording, limits and log channel), not the CLI's.
-  assert.equal(json("adapters/openai/.mcp.json").mcpServers["ss33-skill-store"].url, "https://mcp.ss33.ai/chatgpt");
+  assert.equal(json("adapters/openai/mcp.json").mcpServers["ss33-skill-store"].url, "https://mcp.ss33.ai/chatgpt");
   // Codex-only saving is user-invoked; search and use are open to the model.
   assert.match(read("adapters/openai/skills/save/agents/openai.yaml"), /allow_implicit_invocation: false/);
 });
@@ -266,18 +266,18 @@ test("packaging: the OpenAI packager rejects hooks, programs, credentials and in
   const { check } = await packager();
   const dir = tempDir("ss33-openai-");
   cpSync(join(root, "adapters/openai"), dir, { recursive: true });
-  const manifest = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8"));
   mkdirSync(join(dir, "hooks"));
   writeFileSync(join(dir, "hooks/hooks.json"), "{}");
   writeFileSync(join(dir, "skills/use/run.sh"), "echo hi");
-  writeFileSync(join(dir, ".mcp.json"), JSON.stringify({ mcpServers: { ss33: { url: "http://mcp.ss33.ai/mcp", headers: { Authorization: "Bearer x" } } } }));
+  writeFileSync(join(dir, "mcp.json"), JSON.stringify({ mcpServers: { ss33: { url: "http://mcp.ss33.ai/mcp", headers: { Authorization: "Bearer x" } } } }));
   manifest.extensions["com.openai"].auth = { type: "api_key" };
   manifest.extensions["com.openai"].review.test_cases.negative.pop();
   delete manifest.extensions["com.openai"].review.demo_recording_url;
   manifest.extensions["com.openai"].review.test_cases.positive[0].tools_triggered = "search_skills, delete_everything";
-  manifest.interface.displayName = "ss33 Skill Store MCP Plugin for agents";
-  manifest.interface.shortDescription = "Upgrade for unlimited searches";
-  writeFileSync(join(dir, ".codex-plugin/plugin.json"), JSON.stringify(manifest));
+  manifest.extensions["com.openai"].interface.displayName = "ss33 Skill Store MCP Plugin for agents";
+  manifest.extensions["com.openai"].interface.shortDescription = "Upgrade for unlimited searches";
+  writeFileSync(join(dir, "plugin.json"), JSON.stringify(manifest));
   const errors = check(dir, { final: true }).errors.join("\n");
   for (const want of [/hooks\/hooks\.json/, /run\.sh/, /url must be https/, /mcpServers\.ss33\.headers/, /auth\.type must be "none"/, /negative: exactly 3/, /unknown tool delete_everything/, /displayName is \d+ characters/, /"MCP" or "Plugin"/, /pricing or upsells/, /demo_recording_url/]) {
     assert.match(errors, want);
@@ -303,7 +303,7 @@ test("packaging: the OpenAI ZIP holds the plugin files at its root, byte for byt
     at += 30 + nameLen + size;
   }
   assert.deepEqual(seen, files);
-  assert.ok(files.includes(".codex-plugin/plugin.json") && files.includes(".mcp.json"));
+  assert.ok(files.includes("plugin.json") && files.includes("mcp.json"));
 });
 
 test("packaging: the OpenAI packager catches every malformed part of a plugin", async () => {
@@ -315,23 +315,23 @@ test("packaging: the OpenAI packager catches every malformed part of a plugin", 
   };
   const errorsFor = (edit: (dir: string, m: Record<string, any>) => void) => {
     const dir = fresh();
-    const m = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+    const m = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8"));
     edit(dir, m);
-    if (existsSync(join(dir, ".codex-plugin/plugin.json"))) writeFileSync(join(dir, ".codex-plugin/plugin.json"), JSON.stringify(m));
+    if (existsSync(join(dir, "plugin.json"))) writeFileSync(join(dir, "plugin.json"), JSON.stringify(m));
     const errors = check(dir).errors.join("\n");
     rmSync(dir, { recursive: true, force: true });
     return errors;
   };
   const cases: [string, (dir: string, m: Record<string, any>) => void, RegExp][] = [
-    ["no manifest", (d) => rmSync(join(d, ".codex-plugin"), { recursive: true }), /plugin\.json: ENOENT/],
+    ["no manifest", (d) => rmSync(join(d, "plugin.json")), /plugin\.json: ENOENT/],
     ["bad name and version", (_d, m) => { m.name = "SS33 Store"; m.version = "1"; }, /name: 1–64.*\n.*semver/],
-    ["multi-line, non-string and missing text", (_d, m) => { m.description = "a\nb"; m.interface.developerName = 5; delete m.interface.shortDescription; m.interface.longDescription = "x".repeat(4001); }, /description must be one line[\s\S]*developerName must be a string|shortDescription is missing/],
-    ["category, URLs, capabilities, prompts, keywords", (_d, m) => { m.interface.category = "Coding"; m.interface.supportURL = "mailto:support@readyai.ai"; delete m.interface.termsOfServiceURL; m.interface.capabilities = Array(21).fill("x"); m.interface.defaultPrompt = ["a", "b", "c", "d"]; m.keywords = Array(26).fill("k"); m.description = "Needs an API key"; }, /category must be[\s\S]*supportURL must be an https URL[\s\S]*termsOfServiceURL is missing[\s\S]*capabilities[\s\S]*defaultPrompt[\s\S]*keywords[\s\S]*API key/],
-    ["icons", (d, m) => { m.interface.logo = "./assets/missing.png"; delete m.interface.composerIcon; writeFileSync(join(d, "assets/icon.png"), "not a png"); }, /logo: \.\/assets\/missing\.png not found[\s\S]*composerIcon is missing/],
-    ["a non-PNG icon", (d) => writeFileSync(join(d, "assets/icon.png"), "not a png"), /must be a PNG/],
-    ["a non-square icon", (d) => { const b = readFileSync(join(d, "assets/icon.png")); b.writeUInt32BE(100, 20); writeFileSync(join(d, "assets/icon.png"), b); }, /must be square/],
-    ["local, missing or extra MCP servers", (d, m) => { m.mcpServers = { ss33: {} }; writeFileSync(join(d, ".mcp.json"), JSON.stringify({ mcpServers: { a: { command: "node" }, b: { url: "https://x" } } })); m.extensions["com.openai"].requires_local_executor = true; }, /mcpServers must be[\s\S]*exactly one server[\s\S]*local \(stdio\)[\s\S]*Desktop only/],
-    ["an unreadable .mcp.json", (d) => writeFileSync(join(d, ".mcp.json"), "{"), /\.mcp\.json: /],
+    ["multi-line, non-string and missing text", (_d, m) => { m.description = "a\nb"; m.extensions["com.openai"].interface.developerName = 5; delete m.extensions["com.openai"].interface.shortDescription; m.extensions["com.openai"].interface.longDescription = "x".repeat(4001); }, /description must be one line[\s\S]*developerName must be a string|shortDescription is missing/],
+    ["category, URLs, capabilities, prompts, keywords", (_d, m) => { m.extensions["com.openai"].interface.category = "Coding"; m.extensions["com.openai"].interface.supportURL = "mailto:support@readyai.ai"; delete m.extensions["com.openai"].interface.termsOfServiceURL; m.extensions["com.openai"].interface.capabilities = Array(21).fill("x"); m.extensions["com.openai"].interface.defaultPrompt = ["a", "b", "c", "d"]; m.keywords = Array(26).fill("k"); m.description = "Needs an API key"; }, /category must be[\s\S]*supportURL must be an https URL[\s\S]*termsOfServiceURL is missing[\s\S]*capabilities[\s\S]*defaultPrompt[\s\S]*keywords[\s\S]*API key/],
+    ["icons", (d, m) => { m.extensions["com.openai"].interface.logo = "./assets/missing.png"; delete m.extensions["com.openai"].interface.composerIcon; writeFileSync(join(d, "assets/logo.png"), "not a png"); }, /logo: \.\/assets\/missing\.png not found[\s\S]*composerIcon is missing/],
+    ["a non-PNG icon", (d) => writeFileSync(join(d, "assets/logo.png"), "not a png"), /must be a PNG/],
+    ["a non-square icon", (d) => { const b = readFileSync(join(d, "assets/logo.png")); b.writeUInt32BE(100, 20); writeFileSync(join(d, "assets/logo.png"), b); }, /must be square/],
+    ["local, missing or extra MCP servers", (d, m) => { writeFileSync(join(d, "mcp.json"), JSON.stringify({ mcpServers: { a: { command: "node" }, b: { url: "https://x" } } })); m.extensions["com.openai"].requires_local_executor = true; }, /exactly one server[\s\S]*local \(stdio\)[\s\S]*Desktop only/],
+    ["an unreadable mcp.json", (d) => writeFileSync(join(d, "mcp.json"), "{"), /mcp\.json: /],
     ["secrets in the manifest", (_d, m) => { m.extensions["com.openai"].review.test_credentials = { user: "x" }; }, /review\.test_credentials/],
     ["incomplete test cases and release notes", (_d, m) => { const r = m.extensions["com.openai"]; r.review.test_cases.positive[1] = { prompt: "x" }; r.review.test_cases.negative[0] = {}; delete r.publication; r.review.demo_recording_url = "http://video"; }, /positive test case 2: description is missing[\s\S]*negative test case 1: description is missing[\s\S]*release_notes is missing[\s\S]*demo_recording_url must be an https URL/],
     ["no review material at all", (_d, m) => { delete m.extensions; }, /positive: exactly 5 \(has 0\)/],
@@ -352,18 +352,18 @@ test("packaging: npm run package:openai writes the ZIP, or exits 1 listing every
   const out: string[] = [];
   const opts = { outDir: tempDir("ss33-dist-"), log: (s: string) => out.push(s), warn: (s: string) => out.push(s) };
   assert.equal(main([], opts), 0, out.join("\n"));
-  assert.ok(existsSync(join(opts.outDir, `ss33-skill-store-openai-${json("adapters/openai/.codex-plugin/plugin.json").version}.zip`)));
+  assert.ok(existsSync(join(opts.outDir, `ss33-skill-store-openai-${json("adapters/openai/plugin.json").version}.zip`)));
   assert.doesNotMatch(out.join("\n"), /warning/, "the demo video link is in the manifest");
   out.length = 0;
   assert.equal(main(["--final"], opts), 0, out.join("\n"));
   const dir = tempDir("ss33-openai-");
   cpSync(join(root, "adapters/openai"), dir, { recursive: true });
-  const manifest = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8"));
   delete manifest.extensions["com.openai"].review.demo_recording_url;
-  writeFileSync(join(dir, ".codex-plugin/plugin.json"), JSON.stringify(manifest));
+  writeFileSync(join(dir, "plugin.json"), JSON.stringify(manifest));
   out.length = 0;
   assert.equal(main([], { ...opts, dir }), 0, out.join("\n"));
-  assert.match(out.join("\n"), /warning: review\.demo_recording_url[\s\S]*8 files/);
+  assert.match(out.join("\n"), /warning: review\.demo_recording_url[\s\S]*11 files/);
   out.length = 0;
   assert.equal(main(["--final"], { ...opts, dir }), 1, "the demo video is required for the submission");
   assert.match(out.join("\n"), /package-openai: review\.demo_recording_url/);
