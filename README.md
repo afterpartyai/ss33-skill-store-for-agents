@@ -60,6 +60,15 @@ Start a new session and run `$ss33:setup`. Codex will say **"Hooks need review"*
 
 - **Approvals:** Codex's sandbox blocks network access and keeps `.agents/` read-only, so Codex asks before each ss33 command. Allow the `sh …/scripts/ss33` prefix to stop being asked.
 
+### OpenAI directory edition (ChatGPT and Codex)
+
+A lighter edition, `adapters/openai`, is being prepared for OpenAI's plugin directory, whose rules don't allow hooks, API keys or local programs. It connects ChatGPT or Codex straight to the store's MCP server, with no account and no key, and has three skills:
+- `search` finds skills;
+- `use` applies one to the current task;
+- `save` (Codex only) writes one into `.agents/skills/` after you review it.
+
+It has no prompt matching, no lockfile and no updates. For those, install the full plugin above. `npm run package:openai` builds the ZIP that gets submitted.
+
 ### Hermes Agent
 
 Needs Hermes 0.22.3 or newer (tested with 0.23.2):

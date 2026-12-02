@@ -3,9 +3,12 @@
  * Runs from the repo root (npm test), against the source tree rather than build/.
  */
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { inflateRawSync } from "node:zlib";
+import { tempDir } from "./helpers.js";
 import { DEFAULT_ENDPOINT } from "../src/core/config.js";
 import { VERSION } from "../src/core/version.js";
 
@@ -46,6 +49,7 @@ test("packaging: one version everywhere", () => {
   assert.equal(json("adapters/cursor/.cursor-plugin/plugin.json").version, VERSION);
   assert.equal(json("adapters/copilot/plugin.json").version, VERSION);
   assert.equal(json("adapters/dsh/package.json").version, VERSION);
+  assert.equal(json("adapters/openai/.codex-plugin/plugin.json").version, VERSION);
 });
 
 test("packaging: the DSH plugin is a bundle package whose skills use DSH's conventions", () => {
@@ -234,4 +238,121 @@ test("packaging: the Claude Code plugin's README discloses what it runs, sends a
   assert.ok(vars.size > 5, "found the variables");
   for (const v of vars) assert.ok(readme.includes(`\`${v}\``), `documents ${v}`);
   for (const link of ["https://ss33.ai/skills/privacy", "https://ss33.ai/skills/terms", "support@readyai.ai"]) assert.ok(readme.includes(link), link);
+});
+
+// --- OpenAI directory edition (adapters/openai): remote MCP + instruction-only skills, packaged as a ZIP ---
+
+type Packager = {
+  check: (dir: string, opts?: { final?: boolean }) => { errors: string[]; warnings: string[]; files: string[] };
+  zip: (dir: string, files: string[]) => Buffer;
+  main: (args: string[], opts: { dir?: string; outDir?: string; log?: (s: string) => void; warn?: (s: string) => void }) => number;
+};
+const packager = () => import(pathToFileURL(join(root, "tools/package-openai.mjs")).href) as Promise<Packager>;
+
+test("packaging: the OpenAI edition passes the directory's rules, with the demo video as the only gap", async () => {
+  const { check } = await packager();
+  const r = check(join(root, "adapters/openai"));
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.warnings.every((w) => /demo_recording_url/.test(w)), r.warnings.join("; "));
+  assert.ok(!r.files.some((f) => /hooks|scripts\/|lib\//.test(f)), "no hooks or local programs");
+  // The MCP server it points at is the one the CLI uses.
+  assert.equal(json("adapters/openai/.mcp.json").mcpServers.ss33.url, DEFAULT_ENDPOINT);
+  // Codex-only saving is user-invoked; search and use are open to the model.
+  assert.match(read("adapters/openai/skills/save/agents/openai.yaml"), /allow_implicit_invocation: false/);
+});
+
+test("packaging: the OpenAI packager rejects hooks, programs, credentials and incomplete review material", async () => {
+  const { check } = await packager();
+  const dir = tempDir("ss33-openai-");
+  cpSync(join(root, "adapters/openai"), dir, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+  mkdirSync(join(dir, "hooks"));
+  writeFileSync(join(dir, "hooks/hooks.json"), "{}");
+  writeFileSync(join(dir, "skills/use/run.sh"), "echo hi");
+  writeFileSync(join(dir, ".mcp.json"), JSON.stringify({ mcpServers: { ss33: { url: "http://mcp.ss33.ai/mcp", headers: { Authorization: "Bearer x" } } } }));
+  manifest.extensions["com.openai"].auth = { type: "api_key" };
+  manifest.extensions["com.openai"].review.test_cases.negative.pop();
+  manifest.extensions["com.openai"].review.test_cases.positive[0].tools_triggered = "search_skills, delete_everything";
+  manifest.interface.displayName = "ss33 Skill Store MCP Plugin for agents";
+  manifest.interface.shortDescription = "Upgrade for unlimited searches";
+  writeFileSync(join(dir, ".codex-plugin/plugin.json"), JSON.stringify(manifest));
+  const errors = check(dir, { final: true }).errors.join("\n");
+  for (const want of [/hooks\/hooks\.json/, /run\.sh/, /url must be https/, /mcpServers\.ss33\.headers/, /auth\.type must be "none"/, /negative: exactly 3/, /unknown tool delete_everything/, /displayName is \d+ characters/, /"MCP" or "Plugin"/, /pricing or upsells/, /demo_recording_url/]) {
+    assert.match(errors, want);
+  }
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("packaging: the OpenAI ZIP holds the plugin files at its root, byte for byte, reproducibly", async () => {
+  const { check, zip } = await packager();
+  const dir = join(root, "adapters/openai");
+  const { files } = check(dir);
+  const buf = zip(dir, files);
+  assert.deepEqual(buf, zip(dir, files), "same bytes every build");
+  // Walk the local file headers and inflate each entry.
+  const seen: string[] = [];
+  for (let at = 0; buf.readUInt32LE(at) === 0x04034b50; ) {
+    const size = buf.readUInt32LE(at + 18);
+    const nameLen = buf.readUInt16LE(at + 26);
+    const name = buf.toString("utf8", at + 30, at + 30 + nameLen);
+    const data = inflateRawSync(buf.subarray(at + 30 + nameLen, at + 30 + nameLen + size));
+    assert.deepEqual(data, readFileSync(join(dir, name)), name);
+    seen.push(name);
+    at += 30 + nameLen + size;
+  }
+  assert.deepEqual(seen, files);
+  assert.ok(files.includes(".codex-plugin/plugin.json") && files.includes(".mcp.json"));
+});
+
+test("packaging: the OpenAI packager catches every malformed part of a plugin", async () => {
+  const { check } = await packager();
+  const fresh = () => {
+    const dir = tempDir("ss33-openai-");
+    cpSync(join(root, "adapters/openai"), dir, { recursive: true });
+    return dir;
+  };
+  const errorsFor = (edit: (dir: string, m: Record<string, any>) => void) => {
+    const dir = fresh();
+    const m = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+    edit(dir, m);
+    if (existsSync(join(dir, ".codex-plugin/plugin.json"))) writeFileSync(join(dir, ".codex-plugin/plugin.json"), JSON.stringify(m));
+    const errors = check(dir).errors.join("\n");
+    rmSync(dir, { recursive: true, force: true });
+    return errors;
+  };
+  const cases: [string, (dir: string, m: Record<string, any>) => void, RegExp][] = [
+    ["no manifest", (d) => rmSync(join(d, ".codex-plugin"), { recursive: true }), /plugin\.json: ENOENT/],
+    ["bad name and version", (_d, m) => { m.name = "SS33 Store"; m.version = "1"; }, /name: 1–64.*\n.*semver/],
+    ["multi-line, non-string and missing text", (_d, m) => { m.description = "a\nb"; m.interface.developerName = 5; delete m.interface.shortDescription; m.interface.longDescription = "x".repeat(4001); }, /description must be one line[\s\S]*developerName must be a string|shortDescription is missing/],
+    ["category, URLs, capabilities, prompts, keywords", (_d, m) => { m.interface.category = "Coding"; m.interface.supportURL = "mailto:support@readyai.ai"; delete m.interface.termsOfServiceURL; m.interface.capabilities = Array(21).fill("x"); m.interface.defaultPrompt = ["a", "b", "c", "d"]; m.keywords = Array(26).fill("k"); m.description = "Needs an API key"; }, /category must be[\s\S]*supportURL must be an https URL[\s\S]*termsOfServiceURL is missing[\s\S]*capabilities[\s\S]*defaultPrompt[\s\S]*keywords[\s\S]*API key/],
+    ["icons", (d, m) => { m.interface.logo = "./assets/missing.png"; delete m.interface.composerIcon; writeFileSync(join(d, "assets/icon.png"), "not a png"); }, /logo: \.\/assets\/missing\.png not found[\s\S]*composerIcon is missing/],
+    ["a non-PNG icon", (d) => writeFileSync(join(d, "assets/icon.png"), "not a png"), /must be a PNG/],
+    ["a non-square icon", (d) => { const b = readFileSync(join(d, "assets/icon.png")); b.writeUInt32BE(100, 20); writeFileSync(join(d, "assets/icon.png"), b); }, /must be square/],
+    ["local, missing or extra MCP servers", (d, m) => { m.mcpServers = { ss33: {} }; writeFileSync(join(d, ".mcp.json"), JSON.stringify({ mcpServers: { a: { command: "node" }, b: { url: "https://x" } } })); m.extensions["com.openai"].requires_local_executor = true; }, /mcpServers must be[\s\S]*exactly one server[\s\S]*local \(stdio\)[\s\S]*Desktop only/],
+    ["an unreadable .mcp.json", (d) => writeFileSync(join(d, ".mcp.json"), "{"), /\.mcp\.json: /],
+    ["secrets in the manifest", (_d, m) => { m.extensions["com.openai"].review.test_credentials = { user: "x" }; }, /review\.test_credentials/],
+    ["incomplete test cases and release notes", (_d, m) => { const r = m.extensions["com.openai"]; r.review.test_cases.positive[1] = { prompt: "x" }; r.review.test_cases.negative[0] = {}; delete r.publication; r.review.demo_recording_url = "http://video"; }, /positive test case 2: description is missing[\s\S]*negative test case 1: description is missing[\s\S]*release_notes is missing[\s\S]*demo_recording_url must be an https URL/],
+    ["no review material at all", (_d, m) => { delete m.extensions; }, /positive: exactly 5 \(has 0\)/],
+    ["broken skills", (d, m) => {
+      writeFileSync(join(d, "skills/search/SKILL.md"), "no frontmatter");
+      writeFileSync(join(d, "skills/use/SKILL.md"), "---\nname: other\ndescription: x\n---\n");
+      writeFileSync(join(d, "skills/save/SKILL.md"), "---\nname: save\ndescription: x\n---\nRun sh scripts/ss33 add");
+      mkdirSync(join(d, "skills/empty")); writeFileSync(join(d, "skills/empty/notes.txt"), "x");
+      m.name = "x".repeat(60);
+    }, /^(?=[\s\S]*skills\/search: no frontmatter)(?=[\s\S]*name must be "use")(?=[\s\S]*use: empty body)(?=[\s\S]*save: refers to the local CLI)(?=[\s\S]*:save is over 64 characters)(?=[\s\S]*skills\/empty\/SKILL\.md is missing)/],
+    ["no skills", (d) => rmSync(join(d, "skills"), { recursive: true }), /no skills/],
+  ];
+  for (const [label, edit, want] of cases) assert.match(errorsFor(edit), want, label);
+});
+
+test("packaging: npm run package:openai writes the ZIP, or exits 1 listing every problem", async () => {
+  const { main } = await packager();
+  const out: string[] = [];
+  const opts = { outDir: tempDir("ss33-dist-"), log: (s: string) => out.push(s), warn: (s: string) => out.push(s) };
+  assert.equal(main([], opts), 0, out.join("\n"));
+  assert.ok(existsSync(join(opts.outDir, `ss33-skill-store-openai-${VERSION}.zip`)));
+  assert.match(out.join("\n"), /warning: review\.demo_recording_url[\s\S]*8 files/);
+  out.length = 0;
+  assert.equal(main(["--final"], opts), 1, "the demo video is required for the submission");
+  assert.match(out.join("\n"), /package-openai: review\.demo_recording_url/);
 });
