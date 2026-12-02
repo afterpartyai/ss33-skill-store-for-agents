@@ -91,6 +91,16 @@ test("launcher: a download that doesn't match the pinned checksum is never used"
   }
 });
 
+test("launcher: refuses a mirror that is neither https nor plain http on this machine, checksum override or not", { skip }, async () => {
+  for (const dist of ["http://nodejs.example", "http://127.0.0.1.example.com:80", "file:///tmp/node"]) {
+    const runtime = tempDir();
+    const r = await run(["version"], { SS33_RUNTIME_DIR: runtime, SS33_NODE_DIST: dist, SS33_TEST_NODE_SHA256: "0".repeat(64) });
+    assert.equal(r.code, 1, dist);
+    assert.match(r.stderr, /SS33_NODE_DIST must be an https:\/\/ URL/, dist);
+    assert.deepEqual(readdirSync(runtime).filter((f) => !f.startsWith(".lock")), [], `${dist}: nothing fetched`);
+  }
+});
+
 test("launcher: downloads, verifies, unpacks and uses a runtime, even under a path with a backslash", { skip }, async () => {
   // A stand-in archive laid out like nodejs.org's: node-<v>-<plat>/bin/node (here a script running the real node).
   const src = tempDir();

@@ -131,7 +131,14 @@ download() { # url file
 
 # Download, verify and unpack the runtime into $runtime_dir. Only one fetch at a time.
 fetch_runtime() {
-  want=${SS33_TEST_NODE_SHA256:-$(sha_for "$plat")} # the override exists for the offline tests only
+  # A mirror must be https. Plain http is allowed only on this machine, for the offline tests, and only there
+  # may the tests swap the pinned checksum for their stand-in archive's.
+  want=$(sha_for "$plat")
+  case $NODE_DIST in
+    https://*) ;;
+    http://127.0.0.1:* | http://localhost:*) want=${SS33_TEST_NODE_SHA256:-$want} ;;
+    *) say "SS33_NODE_DIST must be an https:// URL; not downloading Node.js from $NODE_DIST"; return 1 ;;
+  esac
   if [ -z "$want" ]; then
     say "no prebuilt Node.js for this platform ($(uname -s) $(uname -m)); install Node.js 22 or newer"
     return 1

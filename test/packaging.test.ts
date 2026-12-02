@@ -219,3 +219,19 @@ test("packaging: the Claude Code plugin declares exactly the hosts ss33 connects
   const expected = [new URL(DEFAULT_ENDPOINT).host, new URL(dist).host].sort();
   assert.deepEqual([...json("adapters/claude-code/.claude-plugin/plugin.json").network.hosts].sort(), expected);
 });
+
+test("packaging: the Claude Code plugin's README discloses what it runs, sends and fetches", () => {
+  // The Claude directory builds the listing from plugin.json + this README, and its review expects
+  // everything the plugin runs, sends or fetches to be described there (≥ 40 words outside code blocks).
+  const readme = read("adapters/claude-code/README.md");
+  const prose = readme.replace(/```[\s\S]*?```/g, "");
+  assert.ok(prose.split(/\s+/).filter((w) => /[a-z]/i.test(w)).length >= 40, "at least 40 words of prose");
+  for (const host of json("adapters/claude-code/.claude-plugin/plugin.json").network.hosts) assert.ok(readme.includes(host), `mentions ${host}`);
+  // Every environment variable the launcher or the CLI reads, except the launcher's internal ones.
+  const internal = new Set(["SS33_FETCH_ONLY", "SS33_TEST_NODE_SHA256"]);
+  const sources = [read("adapters/claude-code/scripts/ss33"), ...readdirSync(join(root, "src/core")).map((f) => read(`src/core/${f}`)), read("src/cli/main.ts")];
+  const vars = new Set(sources.flatMap((s) => s.match(/SS33_[A-Z0-9_]+/g) ?? []).filter((v) => !internal.has(v) && !v.endsWith("_")));
+  assert.ok(vars.size > 5, "found the variables");
+  for (const v of vars) assert.ok(readme.includes(`\`${v}\``), `documents ${v}`);
+  for (const link of ["https://ss33.ai/skills/privacy", "https://ss33.ai/skills/terms", "support@readyai.ai"]) assert.ok(readme.includes(link), link);
+});
