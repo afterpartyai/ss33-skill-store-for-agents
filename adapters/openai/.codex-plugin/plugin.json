@@ -32,6 +32,7 @@
     "com.openai": {
       "auth": { "type": "none" },
       "review": {
+        "demo_recording_url": "https://drive.google.com/file/d/11cbl8_nKWBwhZd3QJFyheLUQ3YdS7Lwv/view?usp=sharing",
         "test_cases": {
           "positive": [
             {

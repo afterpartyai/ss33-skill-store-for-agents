@@ -272,6 +272,7 @@ test("packaging: the OpenAI packager rejects hooks, programs, credentials and in
   writeFileSync(join(dir, ".mcp.json"), JSON.stringify({ mcpServers: { ss33: { url: "http://mcp.ss33.ai/mcp", headers: { Authorization: "Bearer x" } } } }));
   manifest.extensions["com.openai"].auth = { type: "api_key" };
   manifest.extensions["com.openai"].review.test_cases.negative.pop();
+  delete manifest.extensions["com.openai"].review.demo_recording_url;
   manifest.extensions["com.openai"].review.test_cases.positive[0].tools_triggered = "search_skills, delete_everything";
   manifest.interface.displayName = "ss33 Skill Store MCP Plugin for agents";
   manifest.interface.shortDescription = "Upgrade for unlimited searches";
@@ -351,8 +352,19 @@ test("packaging: npm run package:openai writes the ZIP, or exits 1 listing every
   const opts = { outDir: tempDir("ss33-dist-"), log: (s: string) => out.push(s), warn: (s: string) => out.push(s) };
   assert.equal(main([], opts), 0, out.join("\n"));
   assert.ok(existsSync(join(opts.outDir, `ss33-skill-store-openai-${VERSION}.zip`)));
+  assert.doesNotMatch(out.join("\n"), /warning/, "the demo video link is in the manifest");
+  out.length = 0;
+  assert.equal(main(["--final"], opts), 0, out.join("\n"));
+  const dir = tempDir("ss33-openai-");
+  cpSync(join(root, "adapters/openai"), dir, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+  delete manifest.extensions["com.openai"].review.demo_recording_url;
+  writeFileSync(join(dir, ".codex-plugin/plugin.json"), JSON.stringify(manifest));
+  out.length = 0;
+  assert.equal(main([], { ...opts, dir }), 0, out.join("\n"));
   assert.match(out.join("\n"), /warning: review\.demo_recording_url[\s\S]*8 files/);
   out.length = 0;
-  assert.equal(main(["--final"], opts), 1, "the demo video is required for the submission");
+  assert.equal(main(["--final"], { ...opts, dir }), 1, "the demo video is required for the submission");
   assert.match(out.join("\n"), /package-openai: review\.demo_recording_url/);
+  rmSync(dir, { recursive: true, force: true });
 });
