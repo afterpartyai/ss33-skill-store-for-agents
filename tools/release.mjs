@@ -6,6 +6,7 @@
 //
 // Then commit the result (in the fix PR, or a release PR) and, once merged, tag and publish:
 //   git tag -a v0.4.7 -m v0.4.7 <merge commit> && git push origin v0.4.7 && gh release create v0.4.7 --notes-file <notes>
+//   git push origin v0.4.7^{commit}:refs/heads/directory   (the Claude directory listing tracks `directory`)
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -64,4 +65,5 @@ release: ${next} is ready. Next:
   - commit everything, including the rebuilt adapters/*/lib/ss33.cjs
   - hermes plugins validate adapters/hermes   (if Hermes is installed)
   - after merging: git tag -a v${next} -m v${next} <merge commit> && git push origin v${next}
-                   gh release create v${next} --title "v${next}" --notes-file <notes>`);
+                   gh release create v${next} --title "v${next}" --notes-file <notes>
+                   git push origin v${next}^{commit}:refs/heads/directory   (the Claude directory listing tracks this branch)`);
