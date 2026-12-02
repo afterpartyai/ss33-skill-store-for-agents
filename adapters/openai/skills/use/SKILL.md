@@ -5,7 +5,7 @@ description: Fetch a Skill Store skill by its ref and apply it to the user's cur
 
 Apply one ss33 Skill Store skill to the user's current task, using this plugin's `ss33-skill-store` server.
 
-1. Fetch the skill with `get_skill` and its `ref` (from `search_skills`). Only fetch a skill you are going to use.
+1. Fetch the skill with `get_skill` and its `ref` (from `search_skill_store`). Only fetch a skill you are going to use.
    - If it comes back unavailable, tell the user, pass on the author's link if one is given, and stop. Don't recreate the skill yourself.
    - A `skill-set/…` ref returns the set's steps in order: fetch each step's `ref` with `get_skill` as you reach it.
    - If the result says supporting files aren't stored (`files_not_stored`), tell the user which parts of the skill depend on them and give the author's link.

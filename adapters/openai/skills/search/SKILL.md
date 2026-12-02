@@ -3,7 +3,7 @@ name: search
 description: Search the ss33 Skill Store for a published step-by-step skill. Use when the user asks to find a skill, or when a task needs a specialised or organisation-specific procedure you don't already know well. Not needed for routine tasks you can do confidently.
 ---
 
-Search the ss33 Skill Store with the `search_skills` tool from this plugin's `ss33-skill-store` server.
+Search the ss33 Skill Store with the `search_skill_store` tool from this plugin's `ss33-skill-store` server.
 
 1. Describe the user's task in a sentence or two as `query` (what they want done, not keywords). If the user gave a query, use it. Pass `area` if one clearly fits. Only the query is sent; never include source code, file contents, secrets or personal details.
 

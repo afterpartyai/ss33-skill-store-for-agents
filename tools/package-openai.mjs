@@ -19,7 +19,7 @@ const FORBIDDEN_PATH = /(^|\/)(hooks|scripts|lib|bin|node_modules)(\/|$)|(^|\/)h
 const PROGRAM_EXT = /\.(c?js|mjs|ts|py|sh|bash|ps1|exe|dll|so|dylib|bat|cmd)$/i;
 const SECRET_KEYS = new Set(["headers", "clientSecret", "client_secret", "test_credentials", "reviewer_instructions", "env", "bearer_token_env_var"]);
 const CATEGORIES = new Set(["Productivity", "Creativity", "Developer Tools", "Business & Operations", "Data & Analytics", "Communication", "Education & Research", "Security", "Finance", "Healthcare", "Travel", "Entertainment", "Other"]);
-const ALLOWED_TOOLS = new Set(["search_skills", "get_skill", "get_skill_set", "report_skill_outcome"]);
+const ALLOWED_TOOLS = new Set(["search_skill_store", "get_skill", "get_skill_set", "report_skill_outcome"]);
 
 /** Every file under dir, as forward-slash paths relative to it. */
 export function listFiles(dir, base = dir) {
