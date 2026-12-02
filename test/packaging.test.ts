@@ -49,7 +49,8 @@ test("packaging: one version everywhere", () => {
   assert.equal(json("adapters/cursor/.cursor-plugin/plugin.json").version, VERSION);
   assert.equal(json("adapters/copilot/plugin.json").version, VERSION);
   assert.equal(json("adapters/dsh/package.json").version, VERSION);
-  assert.equal(json("adapters/openai/.codex-plugin/plugin.json").version, VERSION);
+  // The OpenAI directory edition has its own version line, continuing the live directory entry (1.0.0 at launch).
+  assert.match(json("adapters/openai/.codex-plugin/plugin.json").version, /^[1-9]\d*\.\d+\.\d+$/);
 });
 
 test("packaging: the DSH plugin is a bundle package whose skills use DSH's conventions", () => {
@@ -351,7 +352,7 @@ test("packaging: npm run package:openai writes the ZIP, or exits 1 listing every
   const out: string[] = [];
   const opts = { outDir: tempDir("ss33-dist-"), log: (s: string) => out.push(s), warn: (s: string) => out.push(s) };
   assert.equal(main([], opts), 0, out.join("\n"));
-  assert.ok(existsSync(join(opts.outDir, `ss33-skill-store-openai-${VERSION}.zip`)));
+  assert.ok(existsSync(join(opts.outDir, `ss33-skill-store-openai-${json("adapters/openai/.codex-plugin/plugin.json").version}.zip`)));
   assert.doesNotMatch(out.join("\n"), /warning/, "the demo video link is in the manifest");
   out.length = 0;
   assert.equal(main(["--final"], opts), 0, out.join("\n"));

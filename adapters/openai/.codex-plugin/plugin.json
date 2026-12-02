@@ -1,6 +1,6 @@
 {
   "name": "ss33-skill-store",
-  "version": "0.5.2",
+  "version": "1.1.0",
   "description": "Search the ss33 Skill Store's published step-by-step skills and apply the right one to your task.",
   "author": { "name": "ReadyAI", "email": "support@readyai.ai", "url": "https://ss33.ai" },
   "homepage": "https://ss33.ai/skills",
@@ -74,7 +74,7 @@
         }
       },
       "publication": {
-        "release_notes": "First directory release: search the ss33 Skill Store, apply a skill to the current task, and (in Codex) save a skill into the project."
+        "release_notes": "Adds skills: search the SS33 Skill Store, apply a skill to the current task and report whether it helped, and (in Codex) save a skill into the project. New example prompts."
       }
     }
   }

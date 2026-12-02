@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 const root = process.env.SS33_RELEASE_ROOT || join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Every file that carries the version, with the pattern that matches it. test/packaging.test.ts checks they agree.
+// adapters/openai is versioned on its own: it continues the OpenAI directory entry (1.0.0 at launch) and each
+// version there needs its own review, so bump it by hand when a new ZIP is submitted.
 const v = (s) => s.replace(/\./g, "\\.");
 const FILES = [
   ["package.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
@@ -25,7 +27,6 @@ const FILES = [
   ["adapters/hermes/plugin.yaml", (old) => new RegExp(`^(version: )${v(old)}()$`, "m"), 1],
   ["adapters/cursor/.cursor-plugin/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
   ["adapters/copilot/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
-  ["adapters/openai/.codex-plugin/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
   ["adapters/dsh/package.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
 ];
 
