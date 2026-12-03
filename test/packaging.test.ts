@@ -41,6 +41,11 @@ test("packaging: the DSH plugin carries the same bundle and launcher as the Clau
   assert.equal(read("adapters/dsh/scripts/ss33"), read("adapters/claude-code/scripts/ss33"), "run `npm run build` (it copies the launcher)");
 });
 
+test("packaging: the opencode plugin carries the same bundle and launcher as the Claude Code plugin", () => {
+  assert.equal(read("adapters/opencode/lib/ss33.cjs"), read("adapters/claude-code/lib/ss33.cjs"), "run `npm run build` (it copies the bundle)");
+  assert.equal(read("adapters/opencode/scripts/ss33"), read("adapters/claude-code/scripts/ss33"), "run `npm run build` (it copies the launcher)");
+});
+
 test("packaging: one version everywhere", () => {
   assert.equal(json("package.json").version, VERSION);
   assert.equal(json("adapters/claude-code/.claude-plugin/plugin.json").version, VERSION);
@@ -49,6 +54,7 @@ test("packaging: one version everywhere", () => {
   assert.equal(json("adapters/cursor/.cursor-plugin/plugin.json").version, VERSION);
   assert.equal(json("adapters/copilot/plugin.json").version, VERSION);
   assert.equal(json("adapters/dsh/package.json").version, VERSION);
+  assert.equal(json("adapters/opencode/package.json").version, VERSION);
   // The OpenAI directory edition has its own version line, continuing the live directory entry (1.0.0 at launch).
   assert.match(json("adapters/openai/plugin.json").version, /^[1-9]\d*\.\d+\.\d+$/);
 });
@@ -74,6 +80,28 @@ test("packaging: the DSH plugin is a bundle package whose skills use DSH's conve
     if (s === "ss33-search") assert.doesNotMatch(md, /disable-model-invocation/);
     else assert.match(md, /^disable-model-invocation: true$/m, `${s}: user-only`);
   }
+});
+
+test("packaging: the opencode plugin is a dependency-free package: search is a skill, the user-only ones are commands", () => {
+  const pkg = json("adapters/opencode/package.json");
+  assert.equal(pkg.type, "module");
+  for (const f of files("adapters/opencode").filter((f) => f !== "package.json")) assert.ok(pkg.files.some((p: string) => f === p || f.startsWith(`${p}/`)), `${f} is published`);
+  assert.ok(!pkg.dependencies && !pkg.peerDependencies, "nothing to install");
+  for (const f of ["index.js", "plugin.js"]) assert.doesNotMatch(read(`adapters/opencode/${f}`), /from ['"](?!node:|\.\/)/, `${f}: only node: and local imports`);
+  // The same five entry points as every plugin, with opencode's ss33- prefix.
+  const skills = readdirSync(join(root, "adapters/opencode/skills"));
+  const commands = readdirSync(join(root, "adapters/opencode/commands")).map((f) => f.replace(/\.md$/, ""));
+  assert.deepEqual(skills, ["ss33-search"]);
+  assert.deepEqual([...skills, ...commands].sort(), readdirSync(join(root, "adapters/claude-code/skills")).map((s) => `ss33-${s}`).sort(), "same entry points in every plugin");
+  const docs = [["ss33-search", read("adapters/opencode/skills/ss33-search/SKILL.md")], ...commands.map((c) => [c, read(`adapters/opencode/commands/${c}.md`)])] as [string, string][];
+  for (const [name, md] of docs) {
+    assert.doesNotMatch(md, /CLAUDE_PLUGIN_ROOT|DSH|\$ARGUMENTS|allowed-tools|\/ss33:|\$ss33:|\.claude\/skills|Cursor|Codex|disable-model-invocation|!`/, name);
+    assert.match(md, /\$OPENCODE_SS33_PLUGIN_ROOT\/scripts\/ss33/, `${name}: locates the launcher`);
+    if (name !== "ss33-search") assert.match(md, /^---\ndescription: .+\n---\n/, `${name}: command frontmatter`);
+    if (name !== "ss33-search") assert.match(md, /\{\{SS33_PLUGIN_ROOT\}\}/, `${name}: fallback when the variable is missing`);
+  }
+  assert.match(docs[0]![1], /^---\nname: ss33-search\n/);
+  assert.match(read("adapters/opencode/commands/ss33-add.md"), /--target agents/);
 });
 
 test("packaging: marketplaces point each harness at its own plugin root", () => {
@@ -184,7 +212,7 @@ function files(dir: string, prefix = ""): string[] {
 }
 
 test("packaging: Python stays in the Hermes plugin, which needs no dependencies", () => {
-  for (const r of ["adapters/claude-code", "adapters/codex", "adapters/cursor", "adapters/copilot", "adapters/dsh"]) {
+  for (const r of ["adapters/claude-code", "adapters/codex", "adapters/cursor", "adapters/copilot", "adapters/dsh", "adapters/opencode"]) {
     assert.deepEqual(files(r).filter((f) => f.endsWith(".py") || f.endsWith(".yaml") && !f.endsWith("openai.yaml")), [], `${r}: nothing Hermes-specific`);
   }
   assert.deepEqual(files("adapters/hermes").filter((f) => f.endsWith(".py")), ["__init__.py"]);
@@ -235,9 +263,11 @@ test("packaging: the Claude Code plugin's README discloses what it runs, sends a
   // Every environment variable the launcher or the CLI reads, except the launcher's internal ones.
   const internal = new Set(["SS33_FETCH_ONLY", "SS33_TEST_NODE_SHA256"]);
   const sources = [read("adapters/claude-code/scripts/ss33"), ...readdirSync(join(root, "src/core")).map((f) => read(`src/core/${f}`)), read("src/cli/main.ts")];
-  const vars = new Set(sources.flatMap((s) => s.match(/SS33_[A-Z0-9_]+/g) ?? []).filter((v) => !internal.has(v) && !v.endsWith("_")));
+  const vars = new Set(sources.flatMap((s) => s.match(/(?<![A-Z0-9_])SS33_[A-Z0-9_]+/g) ?? []).filter((v) => !internal.has(v) && !v.endsWith("_")));
   assert.ok(vars.size > 5, "found the variables");
   for (const v of vars) assert.ok(readme.includes(`\`${v}\``), `documents ${v}`);
+  // Runtimes other harnesses hand the shared launcher.
+  for (const v of ["DSH_NODE_EXECUTABLE", "OPENCODE_SS33_BUN"]) assert.ok(readme.includes(`\`${v}\``), `documents ${v}`);
   for (const link of ["https://ss33.ai/skills/privacy", "https://ss33.ai/skills/terms", "support@readyai.ai"]) assert.ok(readme.includes(link), link);
 });
 

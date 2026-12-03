@@ -5,7 +5,8 @@
 #   1. $SS33_NODE (an explicit path)
 #   2. the first `node` on PATH that is v22 or newer (skipped when SS33_NO_SYSTEM_NODE=1)
 #   3. $SS33_HOST_NODE, a Node.js the host agent ships (the Hermes plugin passes Hermes's own), if v22 or newer;
-#      else $DSH_NODE_EXECUTABLE, which DeepSeek Harness gives every shell command (Electron under DSH Desktop)
+#      else $DSH_NODE_EXECUTABLE, which DeepSeek Harness gives every shell command (Electron under DSH Desktop),
+#      else $OPENCODE_SS33_BUN, the opencode executable (a Bun build), which the opencode plugin gives shell commands
 #   4. a Node.js build this script downloaded earlier, in $SS33_RUNTIME_DIR (default ~/.cache/ss33/runtime)
 #   5. otherwise download the official build from nodejs.org, check it against the SHA-256 pinned below
 #      (taken from the release's GPG-signed SHASUMS256.txt), and cache it. About 30 MB, once.
@@ -27,6 +28,15 @@ if [ -z "${SS33_HOST_NODE:-}" ] && [ -n "${DSH_NODE_EXECUTABLE:-}" ]; then
   SS33_HOST_NODE=$DSH_NODE_EXECUTABLE
   ELECTRON_RUN_AS_NODE=1
   export ELECTRON_RUN_AS_NODE
+fi
+
+# The opencode plugin gives shell commands the opencode executable, a Bun build that runs scripts like Node.js only
+# with BUN_BE_BUN=1. That is set here, for the CLI alone: in the shell's own environment, `opencode` would stop
+# being opencode. Bun reports a Node.js version (v24+), so node_ok accepts it.
+if [ -z "${SS33_HOST_NODE:-}" ] && [ -n "${OPENCODE_SS33_BUN:-}" ]; then
+  SS33_HOST_NODE=$OPENCODE_SS33_BUN
+  BUN_BE_BUN=1
+  export BUN_BE_BUN
 fi
 
 NODE_VERSION=v24.22.2

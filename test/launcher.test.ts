@@ -53,6 +53,14 @@ test("launcher: runs the bundle with an explicit or cached runtime, not needing 
   const dsh = await run(["version"], { DSH_NODE_EXECUTABLE: process.execPath, SS33_RUNTIME_DIR: tempDir(), SS33_NODE_DIST: "http://127.0.0.1:9/never" });
   assert.equal(dsh.code, 0, dsh.stderr);
   assert.equal(dsh.stderr, "", "no download");
+
+  // The opencode plugin gives its shell commands the opencode executable (Bun), which acts as Node.js only with
+  // BUN_BE_BUN=1. The stand-in refuses to run without it.
+  const bun = join(tempDir(), "opencode");
+  writeFileSync(bun, `#!/bin/sh\n[ "$BUN_BE_BUN" = 1 ] || exit 3\nexec "${process.execPath}" "$@"\n`, { mode: 0o755 });
+  const opencode = await run(["version"], { OPENCODE_SS33_BUN: bun, SS33_RUNTIME_DIR: tempDir(), SS33_NODE_DIST: "http://127.0.0.1:9/never" });
+  assert.equal(opencode.code, 0, opencode.stderr);
+  assert.equal(opencode.stderr, "", "no download");
 });
 
 test("launcher: a hook with no runtime exits 0 silently and fetches in the background", { skip }, async () => {

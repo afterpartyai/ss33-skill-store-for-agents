@@ -47,6 +47,7 @@ test("release: patch, minor, major and an explicit version bump every file, and 
     assert.equal(r.code, 0, r.stderr);
     assert.match(r.stdout, new RegExp(`${CURRENT.replace(/\./g, "\\.")} → ${next.replace(/\./g, "\\.")} in ${FILES.length} files`));
     assert.match(r.stdout, new RegExp(`${next.replace(/\./g, "\\.")} is ready`));
+    assert.ok(r.stdout.includes(`git subtree split --prefix=adapters/opencode v${next})":refs/heads/opencode-plugin`), "prints the opencode branch push");
     snapshot(root).forEach((after, i) => assert.equal(after, before[i]!.split(CURRENT).join(next), `${FILES[i]}: only the version changed (${arg})`));
     // package-lock.json pins dependency versions too; only ss33's own two entries move.
     assert.equal(JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")).packages[""].version, next);

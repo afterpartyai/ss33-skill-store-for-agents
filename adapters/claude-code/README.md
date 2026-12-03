@@ -61,7 +61,7 @@ Nothing is installed without your confirmation. Store content is written by thir
 - `SS33_ENDPOINT` points the plugin at a different store server (used for testing).
 - `SS33_CONFIG_DIR` and `SS33_STATE_DIR` move the settings and state folders.
 - `SS33_PLUGIN_API_KEY` passes the key from a host plugin.
-- `SS33_NODE`, `SS33_HOST_NODE` and `SS33_NO_SYSTEM_NODE` choose which Node.js runs the tool.
+- `SS33_NODE`, `SS33_HOST_NODE` and `SS33_NO_SYSTEM_NODE` choose which Node.js runs the tool. The launcher is shared with the plugin's other editions, so it also reads `DSH_NODE_EXECUTABLE` and `OPENCODE_SS33_BUN`, which only DeepSeek Harness and the opencode plugin set.
 - `SS33_RUNTIME_DIR` moves the downloaded Node.js.
 - `SS33_NODE_DIST` sets the download mirror. It must be `https://`, and the pinned hash is always checked.
 

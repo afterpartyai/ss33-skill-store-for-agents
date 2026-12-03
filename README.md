@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/afterpartyai/ss33-skill-store-for-agents/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/afterpartyai/ss33-skill-store-for-agents/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/afterpartyai/ss33-skill-store-for-agents?color=2563eb&label=release)](https://github.com/afterpartyai/ss33-skill-store-for-agents/releases/latest)
-[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Hermes%20%C2%B7%20Cursor%20%C2%B7%20Copilot%20%C2%B7%20DSH-2563eb)](#supported-agents)
+[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Hermes%20%C2%B7%20Cursor%20%C2%B7%20Copilot%20%C2%B7%20DSH%20%C2%B7%20opencode-2563eb)](#supported-agents)
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2563eb)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 
@@ -31,10 +31,11 @@ Use the [ss33 Skill Store](https://ss33.ai) from your coding agent without spend
 | Cursor (app and CLI) | `/ss33-search` | `.agents/skills/` | not available in Cursor | [below](#cursor) |
 | GitHub Copilot (CLI and VS Code) | `/ss33:search` | `.agents/skills/` | ✓ (the agent passes it on) | [below](#github-copilot) |
 | DeepSeek Harness (DSH) | `/ss33-search` | `.agents/skills/` | ✓ | [below](#deepseek-harness-dsh) |
+| opencode | `/ss33-search` | `.agents/skills/` | ✓ (the agent passes it on) | [below](#opencode) |
 
 The rest of this page writes commands the Claude Code way (`/ss33:add`). Use your agent's form.
 
-ss33 runs on Node.js but needs no install. It uses your Node.js if it's version 22 or newer. Otherwise it downloads the official build once (about 30 MB, checked against a pinned checksum) into `~/.cache/ss33/runtime`, in the background when your first session starts. On Windows, Cursor and Copilot need [Git for Windows](https://git-scm.com/download/win); ss33 finds its `sh.exe` even when it isn't on your PATH.
+ss33 runs on Node.js but needs no install. It uses your Node.js if it's version 22 or newer. Otherwise it downloads the official build once (about 30 MB, checked against a pinned checksum) into `~/.cache/ss33/runtime`, in the background when your first session starts. In opencode, ss33 runs on opencode's own runtime when you don't have Node.js 22, so nothing is downloaded. On Windows, Cursor and Copilot need [Git for Windows](https://git-scm.com/download/win); ss33 finds its `sh.exe` even when it isn't on your PATH.
 
 ## Install
 
@@ -125,6 +126,19 @@ This needs `pnpm` on your PATH. Restart DSH, start a new session and run `/ss33-
 - **Sandbox:** ss33 commands run in DSH's shell sandbox. Searching needs network access to `mcp.ss33.ai`. Settings commands write `~/.config/ss33`, outside your workspace, so DSH may ask you to approve them.
 - **Prompt matching:** the note appears in the conversation, collapsed to one line.
 
+### opencode
+
+Works in opencode 1.19 (tested with 1.19.6). Install it for all your projects (drop `-g` to add it to the current project only):
+
+```
+opencode plugin -g github:afterpartyai/ss33-skill-store-for-agents#opencode-plugin
+```
+
+This needs `git`. It adds the plugin to `~/.config/opencode/opencode.jsonc` (or `.opencode/opencode.json` without `-g`); you can also list `"github:afterpartyai/ss33-skill-store-for-agents#opencode-plugin"` under `"plugin"` yourself. Restart opencode and run `/ss33-setup`. The `opencode-plugin` branch moves with each release, and opencode picks the new version up the next time it starts.
+
+- **Commands:** `/ss33-search` is a skill, so the agent can also search on its own. `/ss33-add`, `/ss33-update`, `/ss33-list` and `/ss33-setup` are commands only you can run.
+- **Prompt matching:** opencode doesn't show plugin notes, so when a published skill clearly fits, the agent mentions it in one line at the end of its reply.
+
 ## Settings
 
 **API key** (optional). The free tier allows 5 searches a minute. Create a key at https://ss33.ai/skills/account for more. Never paste the key into the chat. Set it where your agent keeps plugin settings:
@@ -133,7 +147,7 @@ This needs `pnpm` on your PATH. Restart DSH, start a new session and run `/ss33-
 |---|---|
 | Claude Code | `/plugin configure ss33@ss33` (stored in your OS keychain) |
 | Hermes Agent | In the desktop app (Settings → Plugins → ss33), or as `SS33_API_KEY=<key>` in `~/.hermes/.env` |
-| Codex, Cursor, Copilot, DSH | These have no plugin settings screen. In your own terminal, run the `config set apiKey` command that `setup` shows you |
+| Codex, Cursor, Copilot, DSH, opencode | These have no plugin settings screen. In your own terminal, run the `config set apiKey` command that `setup` shows you |
 
 Every route ends up in `~/.config/ss33/config.json` (0600), which all the ss33 commands read. An `SS33_API_KEY` environment variable also works where your agent passes it through. Codex may not: its background server may have started before you set it. `/ss33:setup` checks that the store accepts the key.
 
@@ -193,6 +207,7 @@ hermes plugins validate adapters/hermes                             # Hermes man
 agent --plugin-dir ./adapters/cursor                                # Cursor CLI
 copilot --plugin-dir ./adapters/copilot                             # GitHub Copilot CLI
 dsh plugin --profile <profile> add "$PWD/adapters/dsh"              # DeepSeek Harness (links this checkout)
+# opencode: "plugin": ["file://$PWD/adapters/opencode"] in a scratch project's opencode.json
 ```
 
 ## License
