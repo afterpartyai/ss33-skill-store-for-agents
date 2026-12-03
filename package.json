@@ -1,0 +1,20 @@
+{
+  "name": "opencode-ss33",
+  "version": "0.6.0",
+  "description": "ss33 Skill Store for opencode: project-aware skill search, native skill install with a lockfile, and opt-in prompt matching.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": ["index.js", "plugin.js", "skills", "commands", "scripts", "lib"],
+  "author": "ReadyAI <support@readyai.ai>",
+  "homepage": "https://ss33.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/afterpartyai/ss33-skill-store-for-agents.git",
+    "directory": "adapters/opencode"
+  },
+  "keywords": ["opencode", "opencode-plugin", "skills", "skill-store", "ss33"],
+  "license": "MIT"
+}
