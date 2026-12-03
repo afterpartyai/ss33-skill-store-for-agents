@@ -16,13 +16,10 @@
     "agent skills",
     "SKILL.md",
     "codex skills",
-    "prompts",
     "checklists",
     "best practices",
-    "workflows",
     "code review",
     "github actions",
-    "ci/cd",
     "docker",
     "react",
     "next.js",
@@ -30,20 +27,23 @@
     "sql",
     "security audit",
     "devops",
-    "mcp",
     "ai agents",
     "seo",
     "marketing",
     "financial model",
     "contracts",
-    "templates"
+    "day trading",
+    "stock analysis",
+    "technical analysis",
+    "options trading",
+    "backtesting"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "SS33 Skill Store",
         "shortDescription": "Proven skills for any task",
-        "longDescription": "Give Codex and ChatGPT a proven playbook before they start. SS33 Skill Store is a searchable library of tens of thousands of agent skills (SKILL.md files): step-by-step procedures, checklists and best practices written by practitioners and organisations. Hundreds are Verified: tested on blind questions, where the skill measurably improved the model's answers.\n\nDescribe your task in a sentence and the store finds the skill that fits: the procedure, the rules and numbers that matter, and the common mistakes to avoid. When nothing fits well, it says so instead of returning a weak match.\n\nBuilt for vibe coding and everyday development:\n- Build apps and features: React, Next.js, Vercel, Node.js, TypeScript, Python, Django, FastAPI, SQL and Postgres\n- DevOps: GitHub Actions CI/CD, Docker, Kubernetes, Terraform, AWS, DNS and Cloudflare\n- Code review, testing, debugging, refactoring and security audits (OWASP)\n- AI agents, MCP servers, prompt engineering and RAG\n\nAnd for work beyond code:\n- Business: marketing plans, SEO, sales emails, job quotes, invoices and spreadsheets\n- Finance and legal: financial models, budgets, NDAs and contract drafting\n- Data and analytics: dashboards, reports and data cleaning\n- Creative: writing, video scripts, storyboards and design\n- Personal: meal plans, travel, home projects and side hustles\n\nThree tools:\n- Search the skill store: finds skills that match a task and explains why each matched.\n- Get skill: returns a skill's SKILL.md and its supporting files.\n- Report skill outcome: records whether a skill helped, which feeds its rating.\n\nSkills included:\n- Search: describes your task to the store and shows the best candidates.\n- Use: applies the skill you pick, names it, and reports whether it helped.\n- Save (Codex): copies a skill into your project so it is there next time.\n\nNo account or sign-in is needed.",
+        "longDescription": "Give Codex and ChatGPT a proven playbook before they start. SS33 Skill Store is a searchable library of tens of thousands of agent skills (SKILL.md files): step-by-step procedures, checklists and best practices written by practitioners and organisations. Hundreds are Verified: tested on blind questions, where the skill measurably improved the model's answers.\n\nDescribe your task in a sentence and the store finds the skill that fits: the procedure, the rules and numbers that matter, and the common mistakes to avoid. When nothing fits well, it says so instead of returning a weak match.\n\nBuilt for vibe coding and everyday development:\n- Build apps and features: React, Next.js, Vercel, Node.js, TypeScript, Python, Django, FastAPI, SQL and Postgres\n- DevOps: GitHub Actions CI/CD, Docker, Kubernetes, Terraform, AWS, DNS and Cloudflare\n- Code review, testing, debugging, refactoring and security audits (OWASP)\n- AI agents, MCP servers, prompt engineering and RAG\n\nAnd for work beyond code:\n- Trading and investing: day-trading plans and risk rules, technical analysis, options strategies, backtesting, portfolio tracking and crypto research\n- Business: marketing plans, SEO, sales emails, job quotes, invoices and spreadsheets\n- Finance and legal: financial models, budgets, NDAs and contract drafting\n- Data and analytics: dashboards, reports and data cleaning\n- Creative: writing, video scripts, storyboards and design\n- Personal: meal plans, travel, home projects and side hustles\n\nThree tools:\n- Search the skill store: finds skills that match a task and explains why each matched.\n- Get skill: returns a skill's SKILL.md and its supporting files.\n- Report skill outcome: records whether a skill helped, which feeds its rating.\n\nSkills included:\n- Search: describes your task to the store and shows the best candidates.\n- Use: applies the skill you pick, names it, and reports whether it helped.\n- Save (Codex): copies a skill into your project so it is there next time.\n\nNo account or sign-in is needed.",
         "developerName": "ReadyAI",
         "category": "Productivity",
         "capabilities": [
