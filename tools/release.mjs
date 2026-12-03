@@ -7,6 +7,8 @@
 // Then commit the result (in the fix PR, or a release PR) and, once merged, tag and publish:
 //   git tag -a v0.4.7 -m v0.4.7 <merge commit> && git push origin v0.4.7 && gh release create v0.4.7 --notes-file <notes>
 //   git push origin v0.4.7^{commit}:refs/heads/directory   (the Claude directory listing tracks `directory`)
+//   git push origin "$(git subtree split --prefix=adapters/opencode v0.4.7)":refs/heads/opencode-plugin
+//     (opencode installs from `opencode-plugin`: adapters/opencode at the root, since its installer can't read a subfolder)
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,6 +30,7 @@ const FILES = [
   ["adapters/cursor/.cursor-plugin/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
   ["adapters/copilot/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
   ["adapters/dsh/package.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
+  ["adapters/opencode/package.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
 ];
 
 function fail(msg) {
@@ -68,4 +71,5 @@ release: ${next} is ready. Next:
   - hermes plugins validate adapters/hermes   (if Hermes is installed)
   - after merging: git tag -a v${next} -m v${next} <merge commit> && git push origin v${next}
                    gh release create v${next} --title "v${next}" --notes-file <notes>
-                   git push origin v${next}^{commit}:refs/heads/directory   (the Claude directory listing tracks this branch)`);
+                   git push origin v${next}^{commit}:refs/heads/directory   (the Claude directory listing tracks this branch)
+                   git push origin "$(git subtree split --prefix=adapters/opencode v${next})":refs/heads/opencode-plugin   (opencode installs from this branch)`);

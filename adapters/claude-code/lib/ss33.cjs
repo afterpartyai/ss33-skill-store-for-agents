@@ -1233,7 +1233,7 @@ function debugLog(dir, message) {
 }
 
 // src/core/version.ts
-var VERSION = "0.5.2";
+var VERSION = "0.6.0";
 
 // src/core/events.ts
 var LOCAL_SURFACES = /* @__PURE__ */ new Set(["cli", "tui", "desktop", "acp"]);
@@ -1503,6 +1503,46 @@ async function runHook5(event, stdin, deps = {}) {
   }
 }
 
+// src/adapters/opencode.ts
+var HARNESS6 = "opencode";
+var ADD_COMMAND4 = "/ss33-add";
+async function chatMessage(stdin, deps = {}) {
+  let input;
+  try {
+    input = JSON.parse(stdin);
+  } catch {
+    throw new Error("stdin is not JSON");
+  }
+  if (typeof input.prompt !== "string") return void 0;
+  const { context } = await onPromptSubmitted(
+    {
+      prompt: input.prompt,
+      // No fallback to process.cwd(): the plugin always sends opencode's project directory.
+      cwd: typeof input.cwd === "string" ? input.cwd : "",
+      ...input.session_id ? { sessionId: input.session_id } : {},
+      harness: HARNESS6,
+      addCommand: ADD_COMMAND4,
+      noticeShown: false
+    },
+    deps
+  );
+  return context ? { context } : void 0;
+}
+var EVENTS6 = {
+  "chat-message": chatMessage
+};
+async function runHook6(event, stdin, deps = {}) {
+  const handler = EVENTS6[event];
+  if (!handler) return "";
+  try {
+    const out = await handler(stdin, deps);
+    return out ? JSON.stringify(out) : "";
+  } catch (err) {
+    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS6}] ${event} failed: ${err?.message ?? err}`);
+    return "";
+  }
+}
+
 // src/cli/main.ts
 var HELP = `ss33 ${VERSION} \u2014 Skill Store CLI
 
@@ -1517,7 +1557,7 @@ Usage:
   ss33 fingerprint [--json]          the project summary sent with searches
   ss33 config get | set <key> <value> | unset <key> | path
   ss33 doctor [--offline]            which settings are in effect where, and whether the store accepts the key
-  ss33 hook claude-code|codex|copilot|dsh|hermes <event>  (used by the plugins; reads hook JSON on stdin)
+  ss33 hook claude-code|codex|copilot|dsh|hermes|opencode <event>  (used by the plugins; reads hook JSON on stdin)
 
 Options:
   --dir PATH   project root (default: $CLAUDE_PROJECT_DIR, else nearest dir with ss33.lock or .git)
@@ -1757,7 +1797,7 @@ ${HIDDEN_NOTE}`);
       return usage(`unknown command "${cmd}"`, out);
   }
 }
-var HOOKS = { "claude-code": runHook, codex: runHook2, copilot: runHook3, dsh: runHook4, hermes: runHook5 };
+var HOOKS = { "claude-code": runHook, codex: runHook2, copilot: runHook3, dsh: runHook4, hermes: runHook5, opencode: runHook6 };
 function describeSet(set) {
   const lines = [`Skill set: ${set.title}  (${set.ref}${set.version ? `, version ${set.version}` : ""})`];
   if (set.what_it_does) lines.push(`  ${truncate(set.what_it_does, 400)}`);
