@@ -44,7 +44,7 @@ adapters/openai/         OpenAI plugin directory edition (ChatGPT + Codex): remo
   plugin.json                  Agent Plugins manifest as approved for v1.0: listing (extensions["com.openai"].interface), test cases, demo video, release notes
   mcp.json                     the store's /chatgpt MCP server (https, no headers)
   skills/{search,use,save}/SKILL.md   call the MCP tools directly; save is user-only (agents/openai.yaml) and Codex-only
-  assets/icon.png, LICENSE
+  assets/logo.png, assets/composer-icon.png, LICENSE
 adapters/hermes/         the Hermes plugin root (`hermes plugins install afterpartyai/ss33-skill-store-for-agents/adapters/hermes`)
   plugin.yaml                  manifest: requires_hermes, declared tool and hooks, api_key secret (config_schema)
   __init__.py                  stdlib-only Python shim: pre_llm_call → ss33 CLI → {"context"} + ctx.post_message(notice);

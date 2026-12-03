@@ -74,19 +74,19 @@
               "description": "Trade pricing: finds a verified quoting skill and applies its method.",
               "prompt": "Search the SS33 Skill Store for a skill on quoting trade jobs, then use it to write a kitchen remodel quote with labour, materials, markup and a deposit schedule.",
               "tools_triggered": "search_skill_store, get_skill",
-              "expected_behavior": "Calls search_skill_store with the task described in a sentence, then get_skill on skillstore33/trade-job-quote (returned first and marked verified). The answer follows that skill: burdened labour, material waste, overhead, contingency, and margin vs markup shown step by step, with one final price."
+              "expected_behavior": "Calls search_skill_store with the task described in a sentence, then get_skill on skillstore33/trade-job-quote-33833938587 (among the top results and marked verified). The answer follows that skill: burdened labour, material waste, overhead, contingency, and margin vs markup shown step by step, with one final price."
             },
             {
               "description": "Security audit: finds the verified Django security skill and follows its checklist.",
               "prompt": "Search the SS33 Skill Store for a Django security audit skill, then use its checklist to tell me what to review in my Django app before launch.",
               "tools_triggered": "search_skill_store, get_skill",
-              "expected_behavior": "Calls search_skill_store (area Security), then get_skill on skillstore33/django-security, returned first and marked verified. The answer uses that skill’s audit brief rather than generic advice: Django settings, per-view access, injection, XSS, CSRF and vulnerable dependencies."
+              "expected_behavior": "Calls search_skill_store (area Security), then get_skill on skillstore33/django-security-64834338564, returned first and marked verified. The answer uses that skill’s audit brief rather than generic advice: Django settings, per-view access, injection, XSS, CSRF and vulnerable dependencies."
             },
             {
               "description": "CI setup: finds a GitHub Actions skill and writes the workflow from it.",
               "prompt": "Search the SS33 Skill Store for a GitHub Actions CI skill, then use it to write a workflow that runs lint and tests on every pull request.",
               "tools_triggered": "search_skill_store, get_skill",
-              "expected_behavior": "Calls search_skill_store (area Software Development), then get_skill on one of the GitHub Actions CI skills returned — for example patricio0312rev/github-actions-pipeline-creator or spencerpauly/setting-up-ci. Produces a workflow YAML with lint and test jobs triggered on pull_request. Any of the returned CI skills is an acceptable choice."
+              "expected_behavior": "Calls search_skill_store (area Software Development), then get_skill on one of the GitHub Actions CI skills returned — for example spencerpauly/setting-up-ci-47966146241 or bobmatnyc/github-actions-67051715825. Produces a workflow YAML with lint and test jobs triggered on pull_request. Any of the returned CI skills is an acceptable choice."
             },
             {
               "description": "E-commerce templating: finds a Shopify Liquid skill and writes a section with a schema.",
@@ -98,7 +98,7 @@
               "description": "Legal drafting: finds an NDA skill and drafts from its structure.",
               "prompt": "Search the SS33 Skill Store for an NDA drafting skill, then use it to draft a mutual non-disclosure agreement for talks with a potential supplier.",
               "tools_triggered": "search_skill_store, get_skill",
-              "expected_behavior": "Calls search_skill_store (area Legal), then get_skill on an NDA drafting skill — phuryn/draft-nda and claude-office-skills/nda-generator are both returned. Produces a mutual NDA covering the definition of confidential information, exclusions, term, return or destruction, and governing law, with a note that it is not legal advice."
+              "expected_behavior": "Calls search_skill_store (area Legal), then get_skill on an NDA drafting skill — phuryn/draft-nda-91037332263 and claude-office-skills/nda-generator-65683447192 are both returned. Produces a mutual NDA covering the definition of confidential information, exclusions, term, return or destruction, and governing law, with a note that it is not legal advice."
             }
           ],
           "negative": [
