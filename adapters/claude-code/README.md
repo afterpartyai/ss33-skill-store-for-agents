@@ -70,6 +70,6 @@ Nothing is installed without your confirmation. Store content is written by thir
 - **Privacy policy:** https://ss33.ai/skills/privacy
 - **Terms:** https://ss33.ai/skills/terms
 - **Support:** [support@readyai.ai](mailto:support@readyai.ai), or [GitHub issues](https://github.com/afterpartyai/ss33-skill-store-for-agents/issues).
-- **Source and other agents** (Codex, Hermes, Cursor, Copilot, DSH): https://github.com/afterpartyai/ss33-skill-store-for-agents
+- **Source and other agents** (Codex, Hermes, Cursor, Copilot, DSH, opencode, Antigravity): https://github.com/afterpartyai/ss33-skill-store-for-agents
 
 MIT licensed. See `LICENSE`.

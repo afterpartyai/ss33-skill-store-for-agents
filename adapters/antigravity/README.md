@@ -4,13 +4,11 @@ Find, review and install published agent skills from the [ss33 Skill Store](http
 
 ## Install
 
-From a clone of this repository:
-
 ```
-agy plugin install /path/to/ss33-skill-store-for-agents/adapters/antigravity
+agy plugin install https://github.com/afterpartyai/ss33-skill-store-for-agents/tree/main/adapters/antigravity
 ```
 
-The plugin needs `sh`: on Windows, install [Git for Windows](https://git-scm.com/download/win).
+This needs `git`. To update, run the same command again. The plugin needs `sh`: on Windows, install [Git for Windows](https://git-scm.com/download/win).
 
 Settings are optional. Run `/ss33-setup` to see them:
 - **API key:** without one you get the free tier (5 searches a minute). Create a key at https://ss33.ai/skills/account, then run `sh <plugin folder>/scripts/ss33 config set apiKey <key>` in your own terminal, or export `SS33_API_KEY`.
