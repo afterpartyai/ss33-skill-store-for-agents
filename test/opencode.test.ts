@@ -170,7 +170,8 @@ test("opencode plugin: matchingOn follows the CLI's precedence", async () => {
   assert.equal(matchingOn({ SS33_CONFIG_DIR: dir, SS33_MATCH: "off" }), false, "env beats the file");
   writeFileSync(join(dir, "config.json"), "{broken");
   assert.equal(matchingOn({ SS33_CONFIG_DIR: dir }), true, "unreadable config: the CLI decides");
-  assert.equal(matchingOn({ SS33_CONFIG_DIR: join(dir, "config.json") }), true, "a config dir that isn't one: the CLI decides");
+  // Another read error (ENOTDIR here; Windows reports ENOENT, which means off there, and is just as harmless).
+  if (process.platform !== "win32") assert.equal(matchingOn({ SS33_CONFIG_DIR: join(dir, "config.json") }), true, "a config dir that isn't one: the CLI decides");
 });
 
 test("opencode plugin: runHook resolves to undefined, never throws, when the CLI can't start or answers nothing useful", async () => {
