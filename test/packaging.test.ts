@@ -46,6 +46,11 @@ test("packaging: the opencode plugin carries the same bundle and launcher as the
   assert.equal(read("adapters/opencode/scripts/ss33"), read("adapters/claude-code/scripts/ss33"), "run `npm run build` (it copies the launcher)");
 });
 
+test("packaging: the Antigravity plugin carries the same bundle and launcher as the Claude Code plugin", () => {
+  assert.equal(read("adapters/antigravity/lib/ss33.cjs"), read("adapters/claude-code/lib/ss33.cjs"), "run `npm run build` (it copies the bundle)");
+  assert.equal(read("adapters/antigravity/scripts/ss33"), read("adapters/claude-code/scripts/ss33"), "run `npm run build` (it copies the launcher)");
+});
+
 test("packaging: one version everywhere", () => {
   assert.equal(json("package.json").version, VERSION);
   assert.equal(json("adapters/claude-code/.claude-plugin/plugin.json").version, VERSION);
@@ -55,6 +60,7 @@ test("packaging: one version everywhere", () => {
   assert.equal(json("adapters/copilot/plugin.json").version, VERSION);
   assert.equal(json("adapters/dsh/package.json").version, VERSION);
   assert.equal(json("adapters/opencode/package.json").version, VERSION);
+  assert.equal(json("adapters/antigravity/plugin.json").version, VERSION);
   // The OpenAI directory edition has its own version line, continuing the live directory entry (1.0.0 at launch).
   assert.match(json("adapters/openai/plugin.json").version, /^[1-9]\d*\.\d+\.\d+$/);
 });
@@ -204,6 +210,45 @@ test("packaging: Codex hooks and skills use Codex's conventions", () => {
   }
 });
 
+test("packaging: the Antigravity plugin follows Antigravity's plugin layout and Marketplace checklist", () => {
+  // Schema v1 has additionalProperties: false; the Marketplace also needs every one of these, and a 1:1 logo >= 128 px.
+  const manifest = json("adapters/antigravity/plugin.json");
+  const allowed = ["$schema", "name", "displayName", "description", "version", "disabled", "logo", "suggestedPrompts", "skills", "author", "homepage", "repository", "license", "keywords", "extensions"];
+  for (const k of Object.keys(manifest)) assert.ok(allowed.includes(k), `plugin.json: unknown key ${k}`);
+  for (const k of ["name", "displayName", "description", "version", "logo", "suggestedPrompts", "author"]) assert.ok(manifest[k], `plugin.json: ${k} (Marketplace)`);
+  assert.equal(manifest.$schema, "https://antigravity.google/schemas/v1/plugin.json");
+  assert.match(manifest.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  assert.doesNotMatch(`${manifest.name} ${manifest.displayName}`, /^(antigravity|gemini|claude|cursor)/i, "names must not lead with another product");
+  assert.ok(manifest.description.length >= 120 && manifest.description.length <= 160, `description is ${manifest.description.length} chars (120–160)`);
+  assert.ok(manifest.suggestedPrompts.length <= 3);
+  const png = readFileSync(join(root, "adapters/antigravity", manifest.logo));
+  assert.equal(png.readUInt32BE(16), png.readUInt32BE(20), "logo is square");
+  assert.ok(png.readUInt32BE(16) >= 128, "logo is at least 128 px");
+  // Antigravity ignores (and validate warns about) hooks/hooks.json, commands/, .mcp.json and a root AGENTS.md.
+  for (const f of ["hooks", "commands", ".mcp.json", "AGENTS.md", "GEMINI.md"]) assert.ok(!existsSync(join(root, "adapters/antigravity", f)), f);
+  assert.ok(existsSync(join(root, "adapters/antigravity/README.md")), "the Marketplace shows README.md before install");
+  // hooks.json: named groups of events; hook commands run with cwd = the plugin root, so paths are relative.
+  const hooks = json("adapters/antigravity/hooks.json");
+  assert.deepEqual(Object.keys(hooks), ["ss33"]);
+  assert.deepEqual(Object.keys(hooks.ss33).sort(), ["PreInvocation", "SessionStart"]);
+  assert.equal(hooks.ss33.PreInvocation[0].command, "sh ./scripts/ss33 hook antigravity pre-invocation");
+  assert.equal(hooks.ss33.SessionStart[0].command, "sh ./scripts/ss33 __prefetch-runtime");
+  for (const h of [...hooks.ss33.PreInvocation, ...hooks.ss33.SessionStart]) assert.ok(h.type === "command" && h.timeout <= 10, h.command);
+  // Skills: not namespaced in the docs, so ss33- prefixed like Cursor's; the name must match the folder.
+  const skills = readdirSync(join(root, "adapters/antigravity/skills"));
+  assert.deepEqual(skills.sort(), readdirSync(join(root, "adapters/claude-code/skills")).map((s) => `ss33-${s}`).sort(), "same skills in every plugin, ss33- prefixed");
+  for (const s of skills) {
+    const md = read(`adapters/antigravity/skills/${s}/SKILL.md`);
+    assert.match(md, new RegExp(`^---\\nname: ${s}\\n`), `${s}: frontmatter name matches the folder`);
+    assert.doesNotMatch(md, /CLAUDE_PLUGIN_ROOT|\$ARGUMENTS|allowed-tools|\$ss33:|\/ss33:|\.claude\/skills|Codex|Cursor|Copilot/, s);
+    assert.match(md, new RegExp(`<plugin root>/skills/${s}/SKILL\\.md`), `${s}: locates the plugin root`);
+    assert.match(md, /C:\\Program Files\\Git\\bin\\sh\.exe/, `${s}: finds sh on Windows`);
+    if (s === "ss33-add") assert.match(md, /--target agents/);
+    if (s === "ss33-search") assert.doesNotMatch(md, /disable-model-invocation/);
+    else assert.match(md, /^disable-model-invocation: true$/m, `${s}: user-only`);
+  }
+});
+
 /** Every file under a directory, relative to it. */
 function files(dir: string, prefix = ""): string[] {
   return readdirSync(join(root, dir)).flatMap((f) =>
@@ -212,7 +257,7 @@ function files(dir: string, prefix = ""): string[] {
 }
 
 test("packaging: Python stays in the Hermes plugin, which needs no dependencies", () => {
-  for (const r of ["adapters/claude-code", "adapters/codex", "adapters/cursor", "adapters/copilot", "adapters/dsh", "adapters/opencode"]) {
+  for (const r of ["adapters/claude-code", "adapters/codex", "adapters/cursor", "adapters/copilot", "adapters/dsh", "adapters/opencode", "adapters/antigravity"]) {
     assert.deepEqual(files(r).filter((f) => f.endsWith(".py") || f.endsWith(".yaml") && !f.endsWith("openai.yaml")), [], `${r}: nothing Hermes-specific`);
   }
   assert.deepEqual(files("adapters/hermes").filter((f) => f.endsWith(".py")), ["__init__.py"]);

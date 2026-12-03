@@ -200,11 +200,12 @@ jobs:
           if echo "$out" | grep -q downloading; then echo "::error::downloaded twice"; exit 1; fi
       - name: Every plugin's prompt hook exits 0 silently
         run: |
-          payload='{"session_id":"ci","sessionId":"ci","turn_id":"t","cwd":"'"$PWD"'","prompt":"hi"}'
+          payload='{"session_id":"ci","sessionId":"ci","turn_id":"t","cwd":"'"$PWD"'","prompt":"hi","conversationId":"ci","lastUserInput":"hi","invocationNum":0}'
           while read -r plugin harness event; do
             out=$(echo "$payload" | SS33_MATCH=0 sh "adapters/$plugin/scripts/ss33" hook "$harness" "$event")
             if [ -n "$out" ]; then echo "::error::$plugin hook printed: $out"; exit 1; fi
           done <<'EOF'
+          antigravity antigravity pre-invocation
           claude-code claude-code user-prompt-submit
           codex codex user-prompt-submit
           copilot copilot user-prompt-submitted
