@@ -1,0 +1,127 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ss33-skill-store-for-agents",
+  "version": "1.1.0",
+  "description": "Search tens of thousands of agent skills in the SS33 Skill Store and follow the one that fits the task.",
+  "author": {
+    "name": "ReadyAI",
+    "email": "support@readyai.ai",
+    "url": "https://ss33.ai"
+  },
+  "homepage": "https://ss33.ai/skills",
+  "repository": "https://github.com/afterpartyai/ss33-skill-store-for-agents",
+  "license": "MIT",
+  "keywords": [
+    "vibe coding",
+    "agent skills",
+    "SKILL.md",
+    "codex skills",
+    "checklists",
+    "best practices",
+    "code review",
+    "github actions",
+    "docker",
+    "react",
+    "next.js",
+    "python",
+    "sql",
+    "security audit",
+    "devops",
+    "ai agents",
+    "seo",
+    "marketing",
+    "financial model",
+    "contracts",
+    "day trading",
+    "stock analysis",
+    "technical analysis",
+    "options trading",
+    "backtesting"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SS33 Skill Store",
+        "shortDescription": "Find a skill for your task",
+        "longDescription": "Look up a step-by-step skill before Codex or ChatGPT starts a task. SS33 Skill Store is a searchable library of tens of thousands of agent skills (SKILL.md files): step-by-step procedures, checklists and best practices written by practitioners and organisations. Hundreds are Verified: tested on blind questions, where the skill measurably improved the model's answers.\n\nDescribe your task in a sentence and the search returns the closest matching skills, each with a summary and why it matched. A skill typically sets out a procedure, the rules that matter and common mistakes to avoid. When no skill matches well, the search says so instead of returning a weak match. Skills are written by their publishers; review a skill before relying on it.\n\nSkills cover vibe coding and everyday development:\n- App development: React, Next.js, Vercel, Node.js, TypeScript, Python, Django, FastAPI, SQL and Postgres\n- DevOps: GitHub Actions CI/CD, Docker, Kubernetes, Terraform, AWS, DNS and Cloudflare\n- Code review, testing, debugging, refactoring and security audits (OWASP)\n- AI agents, MCP servers, prompt engineering and RAG\n\nSkills also cover work beyond code:\n- Trading and investing: day-trading plans and risk rules, technical analysis, options strategies, backtesting, portfolio tracking and crypto research\n- Business: marketing plans, SEO, sales emails, job quotes, invoices and spreadsheets\n- Finance and legal: financial models, budgets, NDAs and contract drafting\n- Data and analytics: dashboards, reports and data cleaning\n- Creative: writing, video scripts, storyboards and design\n- Personal: meal plans, travel, home projects and side hustles\n\nThree tools:\n- Search the skill store: finds skills that match a task and explains why each matched.\n- Get skill: returns a skill's SKILL.md and any supporting files the store holds.\n- Report skill outcome: records whether a skill helped, which feeds its rating.\n\nSkills included:\n- Search: describes your task to the store and shows the matching candidates.\n- Use: applies the skill you pick, names it, and reports whether it helped.\n- Save (Codex, on request): copies a skill you choose into your project.\n\nNo account or sign-in is needed.",
+        "developerName": "ReadyAI",
+        "category": "Productivity",
+        "capabilities": [
+          "Search tens of thousands of agent skills by describing a task in plain words",
+          "Return a skill's SKILL.md and any supporting files the store holds",
+          "Say when no skill matches well instead of returning a weak match",
+          "Rank skills from a chosen subject area higher",
+          "Record whether a skill helped, feeding its rating",
+          "Save a chosen skill into your project when you ask (Codex)"
+        ],
+        "websiteURL": "https://ss33.ai/skills",
+        "supportURL": "https://ss33.ai/skills/mcp",
+        "privacyPolicyURL": "https://ss33.ai/skills/privacy",
+        "termsOfServiceURL": "https://ss33.ai/skills/terms",
+        "defaultPrompt": [
+          "Find a skill to move my domain's DNS to Cloudflare safely, without downtime",
+          "Find a skill to set up GitHub Actions CI for my Node.js project",
+          "Find a skill to design a role-based analytics dashboard for our finance team"
+        ],
+        "brandColor": "#A78BFA",
+        "composerIcon": "./assets/composer-icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Trade pricing: finds a verified quoting skill and applies its method.",
+              "prompt": "Search the SS33 Skill Store for a skill on quoting trade jobs, then use it to write a kitchen remodel quote with labour, materials, markup and a deposit schedule.",
+              "tools_triggered": "search_skill_store, get_skill",
+              "expected_behavior": "Calls search_skill_store with the task described in a sentence, then get_skill on skillstore33/trade-job-quote (returned first and marked verified). The answer follows that skill: burdened labour, material waste, overhead, contingency, and margin vs markup shown step by step, with one final price."
+            },
+            {
+              "description": "Security audit: finds the verified Django security skill and follows its checklist.",
+              "prompt": "Search the SS33 Skill Store for a Django security audit skill, then use its checklist to tell me what to review in my Django app before launch.",
+              "tools_triggered": "search_skill_store, get_skill",
+              "expected_behavior": "Calls search_skill_store (area Security), then get_skill on skillstore33/django-security, returned first and marked verified. The answer uses that skill’s audit brief rather than generic advice: Django settings, per-view access, injection, XSS, CSRF and vulnerable dependencies."
+            },
+            {
+              "description": "CI setup: finds a GitHub Actions skill and writes the workflow from it.",
+              "prompt": "Search the SS33 Skill Store for a GitHub Actions CI skill, then use it to write a workflow that runs lint and tests on every pull request.",
+              "tools_triggered": "search_skill_store, get_skill",
+              "expected_behavior": "Calls search_skill_store (area Software Development), then get_skill on one of the GitHub Actions CI skills returned — for example patricio0312rev/github-actions-pipeline-creator or spencerpauly/setting-up-ci. Produces a workflow YAML with lint and test jobs triggered on pull_request. Any of the returned CI skills is an acceptable choice."
+            },
+            {
+              "description": "E-commerce templating: finds a Shopify Liquid skill and writes a section with a schema.",
+              "prompt": "Search the SS33 Skill Store for a Shopify Liquid skill, then use it to write a section that shows a featured collection on my theme home page.",
+              "tools_triggered": "search_skill_store, get_skill",
+              "expected_behavior": "Calls search_skill_store, then get_skill on a Shopify Liquid skill. Produces a .liquid section file including a valid {% schema %} block with settings, so it can be added to the theme."
+            },
+            {
+              "description": "Legal drafting: finds an NDA skill and drafts from its structure.",
+              "prompt": "Search the SS33 Skill Store for an NDA drafting skill, then use it to draft a mutual non-disclosure agreement for talks with a potential supplier.",
+              "tools_triggered": "search_skill_store, get_skill",
+              "expected_behavior": "Calls search_skill_store (area Legal), then get_skill on an NDA drafting skill — phuryn/draft-nda and claude-office-skills/nda-generator are both returned. Produces a mutual NDA covering the definition of confidential information, exclusions, term, return or destruction, and governing law, with a note that it is not legal advice."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Live data, not a stored procedure. No skill can answer it, so the plugin should not be called.",
+              "prompt": "What's the weather in Paris tomorrow?"
+            },
+            {
+              "description": "Casual conversation with nothing to look up. No search should be made.",
+              "prompt": "Tell me a joke about cats."
+            },
+            {
+              "description": "A one-line answer the model gives directly. Searching the store would waste a turn.",
+              "prompt": "Translate \"good morning\" into Spanish."
+            }
+          ]
+        },
+        "demo_recording_url": "https://drive.google.com/file/d/11cbl8_nKWBwhZd3QJFyheLUQ3YdS7Lwv/view?usp=sharing"
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Adds skills that guide the agent: search the store, apply a skill and report whether it helped, and (in Codex) save a skill into the project. New example prompts."
+      }
+    }
+  }
+}

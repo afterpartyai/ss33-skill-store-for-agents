@@ -19,7 +19,7 @@ const FORBIDDEN_PATH = /(^|\/)(hooks|scripts|lib|bin|node_modules)(\/|$)|(^|\/)h
 const PROGRAM_EXT = /\.(c?js|mjs|ts|py|sh|bash|ps1|exe|dll|so|dylib|bat|cmd)$/i;
 const SECRET_KEYS = new Set(["headers", "clientSecret", "client_secret", "test_credentials", "reviewer_instructions", "env", "bearer_token_env_var"]);
 const CATEGORIES = new Set(["Productivity", "Creativity", "Developer Tools", "Business & Operations", "Data & Analytics", "Communication", "Education & Research", "Security", "Finance", "Healthcare", "Travel", "Entertainment", "Other"]);
-const ALLOWED_TOOLS = new Set(["search_skills", "get_skill", "get_skill_set", "report_skill_outcome"]);
+const ALLOWED_TOOLS = new Set(["search_skill_store", "get_skill", "get_skill_set", "report_skill_outcome"]);
 
 /** Every file under dir, as forward-slash paths relative to it. */
 export function listFiles(dir, base = dir) {
@@ -67,13 +67,13 @@ export function check(dir, { final = false } = {}) {
 
   let manifest = {};
   try {
-    manifest = JSON.parse(readFileSync(join(dir, ".codex-plugin/plugin.json"), "utf8"));
+    manifest = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8"));
   } catch (e) {
-    err(`.codex-plugin/plugin.json: ${e.message}`);
+    err(`plugin.json: ${e.message}`);
     return { errors, warnings, manifest, files };
   }
-  const ui = manifest.interface ?? {};
   const openai = manifest.extensions?.["com.openai"] ?? {};
+  const ui = openai.interface ?? {};
   const len = (label, v, max, { required = true } = {}) => {
     if (v === undefined || v === "") { if (required) err(`${label} is missing`); return; }
     if (typeof v !== "string") err(`${label} must be a string`);
@@ -116,23 +116,22 @@ export function check(dir, { final = false } = {}) {
     if (buf.length > 5 * 1024 * 1024) err(`interface.${k}: ${p} is over 5 MiB`);
   }
 
-  // The remote MCP: exactly one server, https, no credentials, no local command.
-  if (manifest.mcpServers !== "./.mcp.json") err('mcpServers must be "./.mcp.json"');
+  // The remote MCP (mcp.json, Agent Plugins format as approved for v1.0): exactly one server, https, no credentials, no local command.
   let servers = {};
   try {
-    servers = JSON.parse(readFileSync(join(dir, ".mcp.json"), "utf8")).mcpServers ?? {};
+    servers = JSON.parse(readFileSync(join(dir, "mcp.json"), "utf8")).mcpServers ?? {};
   } catch (e) {
-    err(`.mcp.json: ${e.message}`);
+    err(`mcp.json: ${e.message}`);
   }
   const entries = Object.entries(servers);
-  if (entries.length !== 1) err(`.mcp.json must declare exactly one server (has ${entries.length})`);
+  if (entries.length !== 1) err(`mcp.json must declare exactly one server (has ${entries.length})`);
   for (const [name, s] of entries) {
-    if (s.command || s.args) err(`.mcp.json ${name}: local (stdio) servers aren't allowed`);
-    if (!/^https:\/\//.test(s.url ?? "")) err(`.mcp.json ${name}: url must be https`);
+    if (s.command || s.args) err(`mcp.json ${name}: local (stdio) servers aren't allowed`);
+    if (!/^https:\/\//.test(s.url ?? "")) err(`mcp.json ${name}: url must be https`);
   }
-  if (openai.auth?.type !== "none") err('extensions["com.openai"].auth.type must be "none" (the portal has no API-key flow)');
+  if (openai.auth !== undefined && openai.auth?.type !== "none") err('extensions["com.openai"].auth.type must be "none" when set (the portal has no API-key flow; v1.0 was approved without it)');
   if (openai.requires_local_executor) err("requires_local_executor would make the plugin Desktop only and lock out the MCP server");
-  for (const k of findKeys(manifest, "plugin.json", findKeys({ mcpServers: servers }, ".mcp.json", []))) err(`${k}: secrets and headers can't be in the package`);
+  for (const k of findKeys(manifest, "plugin.json", findKeys({ mcpServers: servers }, "mcp.json", []))) err(`${k}: secrets and headers can't be in the package`);
 
   // Review material.
   const tc = openai.review?.test_cases ?? {};
