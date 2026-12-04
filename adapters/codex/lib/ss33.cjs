@@ -1366,9 +1366,51 @@ function runHook2(event, stdin, deps = {}) {
   return runJsonHook(HARNESS2, EVENTS2, event, stdin, deps);
 }
 
+// src/adapters/antigravity.ts
+var HARNESS3 = "antigravity";
+var ADD_COMMAND = "/ss33-add";
+async function preInvocation(stdin, deps = {}) {
+  let input;
+  try {
+    input = JSON.parse(stdin);
+  } catch {
+    throw new Error("stdin is not JSON");
+  }
+  if (typeof input.lastUserInput !== "string") return void 0;
+  if (typeof input.invocationNum === "number" && input.invocationNum > 0) return void 0;
+  if (input.rootConversationId && input.conversationId && input.rootConversationId !== input.conversationId) return void 0;
+  const cwd = input.cwd || input.workspacePaths?.find((p) => typeof p === "string" && p) || process.cwd();
+  const { context } = await onPromptSubmitted(
+    {
+      prompt: input.lastUserInput,
+      cwd,
+      ...input.conversationId ? { sessionId: input.conversationId } : {},
+      harness: HARNESS3,
+      addCommand: ADD_COMMAND,
+      noticeShown: false
+    },
+    deps
+  );
+  return context ? { injectSteps: [{ systemMessage: { systemMessage: context } }] } : void 0;
+}
+var EVENTS3 = {
+  "pre-invocation": preInvocation
+};
+async function runHook3(event, stdin, deps = {}) {
+  const handler = EVENTS3[event];
+  if (!handler) return "";
+  try {
+    const out = await handler(stdin, deps);
+    return out ? JSON.stringify(out) : "";
+  } catch (err) {
+    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS3}] ${event} failed: ${err?.message ?? err}`);
+    return "";
+  }
+}
+
 // src/adapters/copilot.ts
-var HARNESS3 = "copilot";
-var ADD_COMMAND = "/ss33:add";
+var HARNESS4 = "copilot";
+var ADD_COMMAND2 = "/ss33:add";
 var SKILL_INVOCATION = /^\s*The user explicitly invoked the "([^"]+)" skill/;
 function promptForMatching(prompt) {
   const m = SKILL_INVOCATION.exec(prompt);
@@ -1388,32 +1430,32 @@ async function userPromptSubmitted(stdin, deps = {}) {
       prompt: promptForMatching(input.prompt),
       cwd: input.cwd || process.cwd(),
       ...sessionId ? { sessionId } : {},
-      harness: HARNESS3,
-      addCommand: ADD_COMMAND,
+      harness: HARNESS4,
+      addCommand: ADD_COMMAND2,
       noticeShown: false
     },
     deps
   );
   return context ? { additionalContext: context } : void 0;
 }
-var EVENTS3 = {
+var EVENTS4 = {
   "user-prompt-submitted": userPromptSubmitted
 };
-async function runHook3(event, stdin, deps = {}) {
-  const handler = EVENTS3[event];
+async function runHook4(event, stdin, deps = {}) {
+  const handler = EVENTS4[event];
   if (!handler) return "";
   try {
     const out = await handler(stdin, deps);
     return out ? JSON.stringify(out) : "";
   } catch (err) {
-    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS3}] ${event} failed: ${err?.message ?? err}`);
+    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS4}] ${event} failed: ${err?.message ?? err}`);
     return "";
   }
 }
 
 // src/adapters/dsh.ts
-var HARNESS4 = "dsh";
-var ADD_COMMAND2 = "/ss33-add";
+var HARNESS5 = "dsh";
+var ADD_COMMAND3 = "/ss33-add";
 async function preStep(stdin, deps = {}) {
   let input;
   try {
@@ -1428,32 +1470,32 @@ async function preStep(stdin, deps = {}) {
       // No fallback to process.cwd(): that is the DSH host's directory, which serves every session.
       cwd: typeof input.cwd === "string" ? input.cwd : "",
       ...input.session_id ? { sessionId: input.session_id } : {},
-      harness: HARNESS4,
-      addCommand: ADD_COMMAND2
+      harness: HARNESS5,
+      addCommand: ADD_COMMAND3
     },
     deps
   );
   if (!context) return void 0;
   return { context, ...notice ? { notice } : {} };
 }
-var EVENTS4 = {
+var EVENTS5 = {
   "pre-step": preStep
 };
-async function runHook4(event, stdin, deps = {}) {
-  const handler = EVENTS4[event];
+async function runHook5(event, stdin, deps = {}) {
+  const handler = EVENTS5[event];
   if (!handler) return "";
   try {
     const out = await handler(stdin, deps);
     return out ? JSON.stringify(out) : "";
   } catch (err) {
-    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS4}] ${event} failed: ${err?.message ?? err}`);
+    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS5}] ${event} failed: ${err?.message ?? err}`);
     return "";
   }
 }
 
 // src/adapters/hermes.ts
-var HARNESS5 = "hermes";
-var ADD_COMMAND3 = "/ss33:add";
+var HARNESS6 = "hermes";
+var ADD_COMMAND4 = "/ss33:add";
 var SKILL_INVOCATION2 = /^\s*\[IMPORTANT: The user has invoked the (?:"([^"]+)" )?/;
 function promptForMatching2(prompt) {
   const m = SKILL_INVOCATION2.exec(prompt);
@@ -1473,8 +1515,8 @@ async function preLlmCall(stdin, deps = {}) {
       // No fallback to process.cwd(): in Hermes that is the gateway's directory, not the session's.
       cwd: typeof input.cwd === "string" ? input.cwd : "",
       ...input.session_id ? { sessionId: input.session_id } : {},
-      harness: HARNESS5,
-      addCommand: ADD_COMMAND3,
+      harness: HARNESS6,
+      addCommand: ADD_COMMAND4,
       surface: typeof input.surface === "string" ? input.surface : "",
       requireProject: true
     },
@@ -1484,28 +1526,28 @@ async function preLlmCall(stdin, deps = {}) {
   return { context, ...notice ? { notice } : {} };
 }
 async function sessionStart(_stdin, deps = {}) {
-  onSessionStarted({ harness: HARNESS5 }, deps);
+  onSessionStarted({ harness: HARNESS6 }, deps);
   return void 0;
 }
-var EVENTS5 = {
+var EVENTS6 = {
   "pre-llm-call": preLlmCall,
   "session-start": sessionStart
 };
-async function runHook5(event, stdin, deps = {}) {
-  const handler = EVENTS5[event];
+async function runHook6(event, stdin, deps = {}) {
+  const handler = EVENTS6[event];
   if (!handler) return "";
   try {
     const out = await handler(stdin, deps);
     return out ? JSON.stringify(out) : "";
   } catch (err) {
-    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS5}] ${event} failed: ${err?.message ?? err}`);
+    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS6}] ${event} failed: ${err?.message ?? err}`);
     return "";
   }
 }
 
 // src/adapters/opencode.ts
-var HARNESS6 = "opencode";
-var ADD_COMMAND4 = "/ss33-add";
+var HARNESS7 = "opencode";
+var ADD_COMMAND5 = "/ss33-add";
 async function chatMessage(stdin, deps = {}) {
   let input;
   try {
@@ -1520,25 +1562,25 @@ async function chatMessage(stdin, deps = {}) {
       // No fallback to process.cwd(): the plugin always sends opencode's project directory.
       cwd: typeof input.cwd === "string" ? input.cwd : "",
       ...input.session_id ? { sessionId: input.session_id } : {},
-      harness: HARNESS6,
-      addCommand: ADD_COMMAND4,
+      harness: HARNESS7,
+      addCommand: ADD_COMMAND5,
       noticeShown: false
     },
     deps
   );
   return context ? { context } : void 0;
 }
-var EVENTS6 = {
+var EVENTS7 = {
   "chat-message": chatMessage
 };
-async function runHook6(event, stdin, deps = {}) {
-  const handler = EVENTS6[event];
+async function runHook7(event, stdin, deps = {}) {
+  const handler = EVENTS7[event];
   if (!handler) return "";
   try {
     const out = await handler(stdin, deps);
     return out ? JSON.stringify(out) : "";
   } catch (err) {
-    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS6}] ${event} failed: ${err?.message ?? err}`);
+    debugLog(stateDir(deps.env ?? process.env), `[${HARNESS7}] ${event} failed: ${err?.message ?? err}`);
     return "";
   }
 }
@@ -1557,7 +1599,7 @@ Usage:
   ss33 fingerprint [--json]          the project summary sent with searches
   ss33 config get | set <key> <value> | unset <key> | path
   ss33 doctor [--offline]            which settings are in effect where, and whether the store accepts the key
-  ss33 hook claude-code|codex|copilot|dsh|hermes|opencode <event>  (used by the plugins; reads hook JSON on stdin)
+  ss33 hook antigravity|claude-code|codex|copilot|dsh|hermes|opencode <event>  (used by the plugins; reads hook JSON on stdin)
 
 Options:
   --dir PATH   project root (default: $CLAUDE_PROJECT_DIR, else nearest dir with ss33.lock or .git)
@@ -1797,7 +1839,7 @@ ${HIDDEN_NOTE}`);
       return usage(`unknown command "${cmd}"`, out);
   }
 }
-var HOOKS = { "claude-code": runHook, codex: runHook2, copilot: runHook3, dsh: runHook4, hermes: runHook5, opencode: runHook6 };
+var HOOKS = { antigravity: runHook3, "claude-code": runHook, codex: runHook2, copilot: runHook4, dsh: runHook5, hermes: runHook6, opencode: runHook7 };
 function describeSet(set) {
   const lines = [`Skill set: ${set.title}  (${set.ref}${set.version ? `, version ${set.version}` : ""})`];
   if (set.what_it_does) lines.push(`  ${truncate(set.what_it_does, 400)}`);

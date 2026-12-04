@@ -1,0 +1,10 @@
+{
+  "ss33": {
+    "SessionStart": [
+      { "type": "command", "command": "sh ./scripts/ss33 __prefetch-runtime", "timeout": 5 }
+    ],
+    "PreInvocation": [
+      { "type": "command", "command": "sh ./scripts/ss33 hook antigravity pre-invocation", "timeout": 10 }
+    ]
+  }
+}

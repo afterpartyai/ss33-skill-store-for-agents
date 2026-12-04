@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/afterpartyai/ss33-skill-store-for-agents/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/afterpartyai/ss33-skill-store-for-agents/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/afterpartyai/ss33-skill-store-for-agents?color=2563eb&label=release)](https://github.com/afterpartyai/ss33-skill-store-for-agents/releases/latest)
-[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Hermes%20%C2%B7%20Cursor%20%C2%B7%20Copilot%20%C2%B7%20DSH%20%C2%B7%20opencode-2563eb)](#supported-agents)
+[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Hermes%20%C2%B7%20Cursor%20%C2%B7%20Copilot%20%C2%B7%20DSH%20%C2%B7%20opencode%20%C2%B7%20Antigravity-2563eb)](#supported-agents)
 [![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2563eb)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 
@@ -32,10 +32,11 @@ Use the [ss33 Skill Store](https://ss33.ai) from your coding agent without spend
 | GitHub Copilot (CLI and VS Code) | `/ss33:search` | `.agents/skills/` | ✓ (the agent passes it on) | [below](#github-copilot) |
 | DeepSeek Harness (DSH) | `/ss33-search` | `.agents/skills/` | ✓ | [below](#deepseek-harness-dsh) |
 | opencode | `/ss33-search` | `.agents/skills/` | ✓ (the agent passes it on) | [below](#opencode) |
+| Google Antigravity (CLI, app and IDE) | `/ss33-search` | `.agents/skills/` | ✓ (the agent passes it on) | [below](#google-antigravity) |
 
 The rest of this page writes commands the Claude Code way (`/ss33:add`). Use your agent's form.
 
-ss33 runs on Node.js but needs no install. It uses your Node.js if it's version 22 or newer. Otherwise it downloads the official build once (about 30 MB, checked against a pinned checksum) into `~/.cache/ss33/runtime`, in the background when your first session starts. In opencode, ss33 runs on opencode's own runtime when you don't have Node.js 22, so nothing is downloaded. On Windows, Cursor and Copilot need [Git for Windows](https://git-scm.com/download/win); ss33 finds its `sh.exe` even when it isn't on your PATH.
+ss33 runs on Node.js but needs no install. It uses your Node.js if it's version 22 or newer. Otherwise it downloads the official build once (about 30 MB, checked against a pinned checksum) into `~/.cache/ss33/runtime`, in the background when your first session starts. In opencode, ss33 runs on opencode's own runtime when you don't have Node.js 22, so nothing is downloaded. On Windows, Cursor, Copilot and Antigravity need [Git for Windows](https://git-scm.com/download/win); ss33 finds its `sh.exe` even when it isn't on your PATH.
 
 ## Install
 
@@ -139,6 +140,19 @@ This needs `git`. It adds the plugin to `~/.config/opencode/opencode.jsonc` (or 
 - **Commands:** `/ss33-search` is a skill, so the agent can also search on its own. `/ss33-add`, `/ss33-update`, `/ss33-list` and `/ss33-setup` are commands only you can run.
 - **Prompt matching:** opencode doesn't show plugin notes, so when a published skill clearly fits, the agent mentions it in one line at the end of its reply.
 
+### Google Antigravity
+
+Tested with the Antigravity CLI (`agy`) 1.5.23. Install it for the CLI, the app and the IDE:
+
+```
+agy plugin install https://github.com/afterpartyai/ss33-skill-store-for-agents/tree/main/adapters/antigravity
+```
+
+This needs `git`. Start a new conversation and run `/ss33-setup`. To update, run the same command again (it replaces the installed copy).
+
+- **Commands:** `/ss33-search` is a skill the agent can also use on its own. `/ss33-add`, `/ss33-update`, `/ss33-list` and `/ss33-setup` are skills only you can run.
+- **Prompt matching:** Antigravity doesn't show plugin notes, so when a published skill clearly fits, the agent mentions it in one line at the end of its reply.
+
 ## Settings
 
 **API key** (optional). The free tier allows 5 searches a minute. Create a key at https://ss33.ai/skills/account for more. Never paste the key into the chat. Set it where your agent keeps plugin settings:
@@ -147,7 +161,7 @@ This needs `git`. It adds the plugin to `~/.config/opencode/opencode.jsonc` (or 
 |---|---|
 | Claude Code | `/plugin configure ss33@ss33` (stored in your OS keychain) |
 | Hermes Agent | In the desktop app (Settings → Plugins → ss33), or as `SS33_API_KEY=<key>` in `~/.hermes/.env` |
-| Codex, Cursor, Copilot, DSH, opencode | These have no plugin settings screen. In your own terminal, run the `config set apiKey` command that `setup` shows you |
+| Codex, Cursor, Copilot, DSH, opencode, Antigravity | These have no plugin settings screen. In your own terminal, run the `config set apiKey` command that `setup` shows you |
 
 Every route ends up in `~/.config/ss33/config.json` (0600), which all the ss33 commands read. An `SS33_API_KEY` environment variable also works where your agent passes it through. Codex may not: its background server may have started before you set it. `/ss33:setup` checks that the store accepts the key.
 
@@ -208,6 +222,7 @@ agent --plugin-dir ./adapters/cursor                                # Cursor CLI
 copilot --plugin-dir ./adapters/copilot                             # GitHub Copilot CLI
 dsh plugin --profile <profile> add "$PWD/adapters/dsh"              # DeepSeek Harness (links this checkout)
 # opencode: "plugin": ["file://$PWD/adapters/opencode"] in a scratch project's opencode.json
+agy plugin validate --strict adapters/antigravity && agy plugin install "$PWD/adapters/antigravity"   # Antigravity (copies; reinstall after changes)
 ```
 
 ## License

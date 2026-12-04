@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ss33",
+  "displayName": "ss33 Skill Store",
+  "description": "Find published agent skills in the ss33 Skill Store with project-aware search, then review and install them as native skills pinned in a lockfile.",
+  "version": "0.6.0",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "/ss33-search set up GitHub Actions CI for lint and tests",
+    "/ss33-list",
+    "/ss33-setup"
+  ],
+  "author": { "name": "ReadyAI", "email": "support@readyai.ai", "url": "https://ss33.ai" },
+  "homepage": "https://ss33.ai",
+  "repository": "https://github.com/afterpartyai/ss33-skill-store-for-agents",
+  "license": "MIT",
+  "keywords": ["skills", "skill-store", "ss33"]
+}

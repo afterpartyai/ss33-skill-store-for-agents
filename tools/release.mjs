@@ -31,6 +31,7 @@ const FILES = [
   ["adapters/copilot/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
   ["adapters/dsh/package.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
   ["adapters/opencode/package.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
+  ["adapters/antigravity/plugin.json", (old) => new RegExp(`^(  "version": ")${v(old)}(")`, "m"), 1],
 ];
 
 function fail(msg) {

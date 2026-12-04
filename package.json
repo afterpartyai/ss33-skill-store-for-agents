@@ -1,7 +1,7 @@
 {
   "name": "ss33",
   "version": "0.6.0",
-  "description": "ss33 Skill Store: harness-agnostic core + CLI, with Claude Code, Codex, Hermes, Cursor, GitHub Copilot, DeepSeek Harness and opencode plugin adapters",
+  "description": "ss33 Skill Store: harness-agnostic core + CLI, with Claude Code, Codex, Hermes, Cursor, GitHub Copilot, DeepSeek Harness, opencode and Google Antigravity plugin adapters",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:test": "tsc -p tsconfig.json",
     "bundle": "esbuild src/cli/main.ts --bundle --platform=node --format=cjs --target=node22 --outfile=adapters/claude-code/lib/ss33.cjs",
-    "build": "npm run typecheck && npm run bundle && npm run sync:codex && npm run sync:hermes && npm run sync:cursor && npm run sync:copilot && npm run sync:dsh && npm run sync:opencode",
+    "build": "npm run typecheck && npm run bundle && npm run sync:codex && npm run sync:hermes && npm run sync:cursor && npm run sync:copilot && npm run sync:dsh && npm run sync:opencode && npm run sync:antigravity",
     "test": "npm run build:test && node --test \"build/test/**/*.test.js\"",
     "test:coverage": "npm run build:test && node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=\"build/src/**\" --test-coverage-include=adapters/dsh/index.js --test-coverage-include=adapters/opencode/plugin.js --test-coverage-include=\"tools/*.mjs\" --test-coverage-exclude=build/src/fakestore/cli.js --test-coverage-lines=95 --test-coverage-branches=89 --test-coverage-functions=95 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"build/test/**/*.test.js\"",
     "test:python": "python3 -B -m unittest discover -s test/python",
@@ -30,6 +30,7 @@
     "sync:cursor": "mkdir -p adapters/cursor/lib adapters/cursor/scripts && cp adapters/claude-code/lib/ss33.cjs adapters/cursor/lib/ss33.cjs && cp adapters/claude-code/scripts/ss33 adapters/cursor/scripts/ss33",
     "sync:dsh": "mkdir -p adapters/dsh/lib adapters/dsh/scripts && cp adapters/claude-code/lib/ss33.cjs adapters/dsh/lib/ss33.cjs && cp adapters/claude-code/scripts/ss33 adapters/dsh/scripts/ss33",
     "sync:opencode": "mkdir -p adapters/opencode/lib adapters/opencode/scripts && cp adapters/claude-code/lib/ss33.cjs adapters/opencode/lib/ss33.cjs && cp adapters/claude-code/scripts/ss33 adapters/opencode/scripts/ss33",
+    "sync:antigravity": "mkdir -p adapters/antigravity/lib adapters/antigravity/scripts && cp adapters/claude-code/lib/ss33.cjs adapters/antigravity/lib/ss33.cjs && cp adapters/claude-code/scripts/ss33 adapters/antigravity/scripts/ss33",
     "sync:copilot": "mkdir -p adapters/copilot/lib adapters/copilot/scripts && cp adapters/claude-code/lib/ss33.cjs adapters/copilot/lib/ss33.cjs && cp adapters/claude-code/scripts/ss33 adapters/copilot/scripts/ss33"
   },
   "devDependencies": {
